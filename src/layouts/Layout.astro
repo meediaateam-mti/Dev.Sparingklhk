@@ -1,0 +1,768 @@
+---
+import { wpQuery, type WPPage } from "../lib/wp";
+
+interface Props {
+  title: string;
+  description?: string;
+  siteTitle?: string;
+}
+
+const { title, description = "", siteTitle: _siteTitle = "" } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+// Query halaman "header" dari WordPress
+const GET_HEADER_PAGE = `
+  query GetHeaderPage {
+    page(id: "/header/", idType: URI) {
+      id
+      title
+      slug
+      content(format: RENDERED)
+    }
+  }
+`;
+
+interface HeaderResponse {
+  page?: WPPage | null;
+}
+
+let rawHeaderHtml = "";
+try {
+  const data = await wpQuery<HeaderResponse>(GET_HEADER_PAGE);
+  rawHeaderHtml = data.page?.content || "";
+} catch {
+  // Gunakan cache atau fallback jika offline
+}
+
+// Fallback jika belum tersinkronisasi atau offline
+if (!rawHeaderHtml) {
+  rawHeaderHtml = `<header class="custom-header-wrapper">
+    <div class="header-logo-container">
+        <a href="/">
+            <img decoding="async" src="/logo.png" alt="Enviro Jaya Tech" class="header-logo-img">
+        </a>
+    </div>
+    <nav class="header-navigation">
+        <ul class="header-nav-list">
+            <li><a href="/" class="nav-item">Beranda</a></li>
+            <li><a href="/produk" class="nav-item">Produk</a></li>
+            <li><a href="/artikel" class="nav-item">Artikel</a></li>
+            <li><a href="/tentang-kami" class="nav-item">Tentang kami</a></li>
+        </ul>
+    </nav>
+    <div class="header-cta-container">
+        <a href="https://api.whatsapp.com/send/?phone=+6282133822476&text=Hai+Admin+Enviro+Jaya+Tech+Saya+Tertarik+dengan+SPARING&type=phone_number&app_absent=0" class="header-cta-button" target="_blank" rel="noopener noreferrer">Kontak Kami</a>
+    </div>
+</header>`;
+}
+
+// Keep raw HTML from WordPress; ganti placeholder tag jika ada dari WordPress editor
+let processedHeaderHtml = rawHeaderHtml
+  .replace(/\{\{\s*header_logo\s*\}\}/g, "/logo.png")
+  .replace(/\{\{\s*menu_1_url\s*\}\}/g, "/")
+  .replace(/\{\{\s*menu_1_text\s*\}\}/g, "Beranda")
+  .replace(/\{\{\s*menu_2_url\s*\}\}/g, "/produk")
+  .replace(/\{\{\s*menu_2_text\s*\}\}/g, "Produk")
+  .replace(/\{\{\s*menu_3_url\s*\}\}/g, "/artikel")
+  .replace(/\{\{\s*menu_3_text\s*\}\}/g, "Artikel")
+  .replace(/\{\{\s*menu_4_url\s*\}\}/g, "/tentang-kami")
+  .replace(/\{\{\s*menu_4_text\s*\}\}/g, "Tentang kami")
+  .replace(/\{\{\s*cta_url\s*\}\}/g, "https://api.whatsapp.com/send/?phone=+6282133822476&text=Hai+Admin+Enviro+Jaya+Tech+Saya+Tertarik+dengan+SPARING&type=phone_number&app_absent=0")
+  .replace(/\{\{\s*cta_text\s*\}\}/g, "Kontak Kami");
+
+// Normalisasi class active agar dinamis sesuai halaman aktif
+processedHeaderHtml = processedHeaderHtml.replace(/class="nav-item active"/g, 'class="nav-item"');
+
+if (currentPath === "/") {
+  processedHeaderHtml = processedHeaderHtml.replace(/(href="\/"[^>]*class="[^"]*nav-item)/i, '$1 active');
+} else {
+  const cleanPath = currentPath.replace(/\/$/, "");
+  const pathRegex = new RegExp(`(href="${cleanPath}"[^>]*class="[^"]*nav-item)`, "i");
+  processedHeaderHtml = processedHeaderHtml.replace(pathRegex, '$1 active');
+}
+
+// Tambahkan target="_blank" pada link WhatsApp jika ada
+if (processedHeaderHtml.includes("api.whatsapp.com") && !processedHeaderHtml.includes('target="_blank"')) {
+  processedHeaderHtml = processedHeaderHtml.replace('class="header-cta-button"', 'class="header-cta-button" target="_blank" rel="noopener noreferrer"');
+}
+
+// Duplikasi tombol CTA dari WordPress ke dalam panel mobile (mengambil link asli dari WordPress, tanpa hardcoded URL)
+const ctaMatch = processedHeaderHtml.match(/<a[^>]*class="[^"]*header-cta-button[^"]*"[^>]*>[\s\S]*?<\/a>/i);
+if (ctaMatch && processedHeaderHtml.includes("</ul>")) {
+  const mobileCtaHtml = `\n  <div class="header-mobile-cta-wrap">\n    ${ctaMatch[0]}\n  </div>\n`;
+  processedHeaderHtml = processedHeaderHtml.replace("</ul>", `</ul>${mobileCtaHtml}`);
+}
+
+// Sisipkan tombol hamburger mobile (hanya aktif di layar HP <= 768px)
+const burgerBtnHtml = `
+  <button class="header-burger-btn" id="headerBurgerBtn" aria-label="Buka Menu Navigasi" aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+`;
+if (processedHeaderHtml.includes("</header>")) {
+  processedHeaderHtml = processedHeaderHtml.replace("</header>", `${burgerBtnHtml}</header>`);
+}
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <title>{title}</title>
+    <style is:global>
+      *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+      html {
+        scroll-behavior: smooth;
+        overflow-x: clip;
+      }
+      body {
+        width: 100%;
+        min-height: 100vh;
+        overflow-x: clip;
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: #ffffff;
+        color: #0f172a;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+      img, video {
+        max-width: 100%;
+        height: auto;
+      }
+      main.site-main {
+        width: 100%;
+        position: relative;
+        overflow-x: clip;
+      }
+
+      /* ========================================================
+         HEADER ASLI WORDPRESS (.custom-header-wrapper)
+         ======================================================== */
+      header.custom-header-wrapper,
+      .custom-header-wrapper {
+        position: sticky;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 72px;
+        z-index: 1000;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 0 max(1.5rem, calc((100vw - 1240px) / 2)) !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Logo */
+      .header-logo-container {
+        display: flex !important;
+        align-items: center !important;
+        flex-shrink: 0 !important;
+      }
+
+      .header-logo-container a {
+        display: inline-flex !important;
+        align-items: center !important;
+        text-decoration: none !important;
+      }
+
+      .header-logo-img {
+        height: 36px !important;
+        max-height: 36px !important;
+        width: auto !important;
+        max-width: 240px !important;
+        object-fit: contain !important;
+        display: block !important;
+      }
+
+      /* Navigasi Desktop */
+      .header-navigation {
+        margin-left: auto !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+
+      .header-nav-list {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 2.25rem !important;
+        list-style: none !important;
+        list-style-type: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .header-nav-list li {
+        list-style: none !important;
+        list-style-type: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: inline-block !important;
+      }
+
+      .nav-item {
+        text-decoration: none !important;
+        font-size: 0.95rem !important;
+        font-weight: 500 !important;
+        color: #0f172a !important;
+        transition: color 0.2s ease !important;
+        display: inline-block !important;
+        line-height: 1.2 !important;
+      }
+
+      .nav-item:hover {
+        color: #2563eb !important;
+      }
+
+      .nav-item.active {
+        color: #2563eb !important;
+        font-weight: 600 !important;
+      }
+
+      /* Tombol CTA Kontak Kami Desktop (Pill Button) */
+      .header-cta-container {
+        margin-left: 2rem !important;
+        display: flex !important;
+        align-items: center !important;
+        flex-shrink: 0 !important;
+      }
+
+      .header-cta-button {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+        font-size: 0.95rem !important;
+        font-weight: 600 !important;
+        padding: 0.65rem 1.6rem !important;
+        border-radius: 9999px !important;
+        text-decoration: none !important;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25) !important;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        white-space: nowrap !important;
+        line-height: 1 !important;
+      }
+
+      .header-cta-button:hover {
+        background-color: #1d4ed8 !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+      }
+
+      /* Sembunyikan elemen mobile secara mutlak di layar desktop (> 768px) */
+      .header-mobile-cta-wrap {
+        display: none !important;
+      }
+
+      .header-burger-btn {
+        display: none !important;
+      }
+
+      /* ========================================================
+         RESPONSIF MOBILE / TABLET (<= 768px)
+         ======================================================== */
+      @media (max-width: 992px) {
+        .custom-header-wrapper {
+          padding: 0 1.25rem !important;
+        }
+        .header-nav-list {
+          gap: 1.5rem !important;
+        }
+        .header-cta-container {
+          margin-left: 1.25rem !important;
+        }
+      }
+
+      @media (max-width: 768px) {
+        header.custom-header-wrapper,
+        .custom-header-wrapper {
+          height: 64px !important;
+          padding: 0 1.25rem !important;
+          position: sticky !important;
+          top: 0 !important;
+          left: 0 !important;
+          right: 0 !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+        }
+
+        .header-logo-img {
+          height: 30px !important;
+          max-height: 30px !important;
+        }
+
+        /* Tombol CTA desktop disembunyikan di HP */
+        .header-cta-container {
+          display: none !important;
+        }
+
+        /* Tombol Hamburger HANYA muncul di layar HP */
+        .header-burger-btn {
+          display: flex !important;
+          flex-direction: column !important;
+          justify-content: center !important;
+          align-items: center !important;
+          gap: 5px !important;
+          width: 40px !important;
+          height: 40px !important;
+          background: transparent !important;
+          border: none !important;
+          cursor: pointer !important;
+          padding: 8px !important;
+          border-radius: 8px !important;
+          margin-left: auto !important;
+          z-index: 1010 !important;
+          transition: background-color 0.2s ease !important;
+        }
+
+        .header-burger-btn:hover {
+          background-color: #f1f5f9 !important;
+        }
+
+        .header-burger-btn span {
+          display: block !important;
+          width: 22px !important;
+          height: 2.2px !important;
+          background-color: #0f172a !important;
+          border-radius: 2px !important;
+          transition: transform 0.25s ease, opacity 0.2s ease !important;
+          transform-origin: center !important;
+        }
+
+        .header-burger-btn.is-active span:nth-child(1) {
+          transform: translateY(7.2px) rotate(45deg) !important;
+        }
+        .header-burger-btn.is-active span:nth-child(2) {
+          opacity: 0 !important;
+        }
+        .header-burger-btn.is-active span:nth-child(3) {
+          transform: translateY(-7.2px) rotate(-45deg) !important;
+        }
+
+        /* Menu Navigasi menjadi dropdown panel bersih di bawah header */
+        .header-navigation {
+          display: none !important;
+          position: fixed !important;
+          top: 64px !important;
+          left: 0 !important;
+          right: 0 !important;
+          width: 100% !important;
+          max-height: calc(100vh - 64px) !important;
+          overflow-y: auto !important;
+          background: #ffffff !important;
+          border-bottom: 1px solid #e2e8f0 !important;
+          box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12) !important;
+          padding: 1.25rem 1.5rem 1.75rem !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          gap: 1rem !important;
+          margin-left: 0 !important;
+          z-index: 1005 !important;
+        }
+
+        .header-navigation.is-open {
+          display: flex !important;
+          animation: headerDropSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+        }
+
+        @keyframes headerDropSlide {
+          from {
+            opacity: 0;
+            transform: translateY(-8px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .header-nav-list {
+          flex-direction: column !important;
+          align-items: stretch !important;
+          gap: 0.35rem !important;
+          width: 100% !important;
+        }
+
+        .header-nav-list li {
+          display: block !important;
+          width: 100% !important;
+        }
+
+        .nav-item {
+          display: flex !important;
+          align-items: center !important;
+          width: 100% !important;
+          padding: 0.75rem 1rem !important;
+          border-radius: 10px !important;
+          font-size: 1rem !important;
+          font-weight: 500 !important;
+          color: #1e293b !important;
+          transition: all 0.2s ease !important;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+          background-color: #eff6ff !important;
+          color: #2563eb !important;
+          font-weight: 600 !important;
+        }
+
+        /* Tombol Kontak Kami di dalam panel mobile */
+        .header-mobile-cta-wrap {
+          display: block !important;
+          width: 100% !important;
+          padding-top: 1rem !important;
+          margin-top: 0.5rem !important;
+          border-top: 1px solid #f1f5f9 !important;
+        }
+
+        .header-mobile-cta-wrap .header-cta-button {
+          display: flex !important;
+          width: 100% !important;
+          padding: 0.85rem !important;
+          text-align: center !important;
+          justify-content: center !important;
+          font-size: 0.95rem !important;
+          border-radius: 9999px !important;
+        }
+      }
+
+      /* ========================================================
+         FOOTER STYLING GLOBAL (.site-footer)
+         Sejajar rapi: Logo & deskripsi sejajar dengan menu dan kontak
+         ======================================================== */
+      .site-footer,
+      .wp-entry-content .site-footer {
+        width: 100% !important;
+        background-color: #ffffff !important;
+        border-top: 1px solid #e2e8f0 !important;
+        border-bottom: none !important;
+        padding: 4.5rem 2rem 3.5rem 2rem !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        font-family: inherit !important;
+        display: flex !important;
+        justify-content: center !important;
+      }
+
+      .site-footer .footer-container,
+      .wp-entry-content .footer-container,
+      .footer-container {
+        width: 100% !important;
+        max-width: 1240px !important;
+        margin: 0 auto !important;
+        display: grid !important;
+        grid-template-columns: 1.5fr 1fr 1.5fr !important;
+        gap: 3.5rem !important;
+        align-items: start !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Kolom 1: Brand & Logo */
+      .site-footer .footer-brand,
+      .wp-entry-content .footer-brand,
+      .footer-brand {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Jangan render ::before jika sudah ada img di dalam .footer-brand */
+      .footer-brand:has(img)::before,
+      .footer-brand:has(.footer-logo-img)::before,
+      .wp-entry-content .footer-brand:has(img)::before,
+      .wp-entry-content .footer-brand:has(.footer-logo-img)::before {
+        display: none !important;
+        content: none !important;
+        margin: 0 !important;
+        height: 0 !important;
+      }
+
+      /* Styling logo gambar agar tingginya pas dan sejajar dengan judul kolom lainnya */
+      .footer-brand img,
+      .footer-brand .footer-logo-img,
+      .wp-entry-content .footer-brand img,
+      .wp-entry-content .footer-brand .footer-logo-img {
+        display: block !important;
+        max-width: 190px !important;
+        width: auto !important;
+        height: 42px !important;
+        max-height: 42px !important;
+        object-fit: contain !important;
+        object-position: left center !important;
+        margin: 0 0 1.25rem 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Fallback jika tidak ada tag img di HTML */
+      .footer-brand:not(:has(img))::before,
+      .wp-entry-content .footer-brand:not(:has(img))::before {
+        content: "" !important;
+        display: block !important;
+        width: 180px !important;
+        height: 42px !important;
+        background: url('/logo.png') no-repeat left center !important;
+        background-size: contain !important;
+        margin: 0 0 1.25rem 0 !important;
+        padding: 0 !important;
+      }
+
+      .footer-desc,
+      .wp-entry-content .footer-desc {
+        color: #334155 !important;
+        font-size: 0.925rem !important;
+        line-height: 1.65 !important;
+        max-width: 340px !important;
+        margin: 0 0 1.75rem 0 !important;
+        padding: 0 !important;
+      }
+
+      .footer-copy,
+      .wp-entry-content .footer-copy {
+        color: #64748b !important;
+        font-size: 0.85rem !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Kolom 2: Navigasi Links */
+      .footer-links,
+      .wp-entry-content .footer-links {
+        display: flex !important;
+        flex-direction: column !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Kolom 3: Kontak & Lokasi */
+      .footer-contact,
+      .wp-entry-content .footer-contact {
+        display: flex !important;
+        flex-direction: column !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Judul Kolom (Halaman, Kontak & Lokasi) - tingginya 42px agar sejajar sempurna dengan logo */
+      .footer-title,
+      .wp-entry-content .footer-title {
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+        margin: 0 0 1.25rem 0 !important;
+        padding: 0 !important;
+        letter-spacing: -0.01em !important;
+        line-height: 1.2 !important;
+        display: flex !important;
+        align-items: center !important;
+        height: 42px !important;
+      }
+
+      .footer-links ul,
+      .wp-entry-content .footer-links ul {
+        list-style: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.85rem !important;
+      }
+
+      .footer-links li,
+      .wp-entry-content .footer-links li {
+        list-style: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .footer-links a,
+      .wp-entry-content .footer-links a {
+        color: #334155 !important;
+        text-decoration: none !important;
+        font-size: 0.95rem !important;
+        font-weight: 500 !important;
+        transition: color 0.2s ease, transform 0.2s ease !important;
+        display: inline-block !important;
+      }
+
+      .footer-links a:hover,
+      .wp-entry-content .footer-links a:hover {
+        color: #2563eb !important;
+        transform: translateX(2px) !important;
+      }
+
+      .footer-contact ul,
+      .wp-entry-content .footer-contact ul {
+        list-style: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1.25rem !important;
+      }
+
+      .footer-contact li,
+      .wp-entry-content .footer-contact li {
+        list-style: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 0.85rem !important;
+      }
+
+      /* Ikon Pin Lokasi */
+      .footer-contact li:first-child::before,
+      .wp-entry-content .footer-contact li:first-child::before {
+        content: "" !important;
+        display: inline-block !important;
+        width: 22px !important;
+        height: 22px !important;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f172a'%3E%3Cpath d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z'/%3E%3C/svg%3E") no-repeat center !important;
+        background-size: contain !important;
+        margin-top: 2px !important;
+        flex-shrink: 0 !important;
+      }
+
+      /* Ikon Telepon */
+      .footer-contact li:nth-child(2)::before,
+      .wp-entry-content .footer-contact li:nth-child(2)::before {
+        content: "" !important;
+        display: inline-block !important;
+        width: 20px !important;
+        height: 20px !important;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f172a'%3E%3Cpath d='M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-2.2 2.2a15.045 15.045 0 0 1-6.59-6.59l2.2-2.21a.96.96 0 0 0 .25-1.01A11.36 11.36 0 0 1 8.5 3.99c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-.99-1.11z'/%3E%3C/svg%3E") no-repeat center !important;
+        background-size: contain !important;
+        margin-top: 2px !important;
+        flex-shrink: 0 !important;
+      }
+
+      .footer-contact span,
+      .wp-entry-content .footer-contact span,
+      .footer-contact a,
+      .wp-entry-content .footer-contact a {
+        color: #334155 !important;
+        font-size: 0.95rem !important;
+        line-height: 1.5 !important;
+        text-decoration: none !important;
+      }
+
+      /* Responsif Tablet & Mobile untuk Footer */
+      @media (max-width: 900px) {
+        .site-footer .footer-container,
+        .wp-entry-content .footer-container,
+        .footer-container {
+          grid-template-columns: 1fr !important;
+          gap: 2.5rem !important;
+        }
+        .site-footer,
+        .wp-entry-content .site-footer {
+          padding: 3.5rem 1.5rem 2.5rem 1.5rem !important;
+        }
+        .footer-desc,
+        .wp-entry-content .footer-desc {
+          max-width: 100% !important;
+        }
+        .footer-title,
+        .wp-entry-content .footer-title {
+          height: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- RENDER HEADER ASLI DARI WORDPRESS -->
+    <Fragment set:html={processedHeaderHtml} />
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <!-- SCRIPT RESPONSIVE TOGGLE MOBILE -->
+    <script>
+      function setupHeaderToggle() {
+        const btn = document.getElementById("headerBurgerBtn");
+        const nav = document.querySelector(".header-navigation");
+        if (!btn || !nav) return;
+
+        const burgerBtn = btn;
+        const navMenu = nav;
+
+        function toggle() {
+          const isOpen = navMenu.classList.contains("is-open");
+          if (isOpen) {
+            close();
+          } else {
+            open();
+          }
+        }
+
+        function open() {
+          navMenu.classList.add("is-open");
+          burgerBtn.classList.add("is-active");
+          burgerBtn.setAttribute("aria-expanded", "true");
+        }
+
+        function close() {
+          navMenu.classList.remove("is-open");
+          burgerBtn.classList.remove("is-active");
+          burgerBtn.setAttribute("aria-expanded", "false");
+        }
+
+        burgerBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggle();
+        });
+
+        // Tutup jika link menu ditekan
+        const links = navMenu.querySelectorAll("a");
+        links.forEach((a) => {
+          a.addEventListener("click", () => {
+            close();
+          });
+        });
+
+        // Tutup jika klik di luar area header
+        document.addEventListener("click", (e) => {
+          if (navMenu.classList.contains("is-open")) {
+            const header = document.querySelector(".custom-header-wrapper");
+            if (header && !header.contains(e.target as Node)) {
+              close();
+            }
+          }
+        });
+
+        // Tutup dengan tombol Escape
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && navMenu.classList.contains("is-open")) {
+            close();
+          }
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupHeaderToggle);
+      } else {
+        setupHeaderToggle();
+      }
+    </script>
+  </body>
+</html>

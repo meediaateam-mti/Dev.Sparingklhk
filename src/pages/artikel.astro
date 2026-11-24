@@ -1,0 +1,1520 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { fetchLatestArticles, type ExternalArticle } from "../lib/wp";
+
+let articles: ExternalArticle[] = [];
+try {
+  articles = await fetchLatestArticles();
+} catch (err) {
+  // Silent fallback
+}
+
+const hasArticles = articles && articles.length > 0;
+const featuredPost = hasArticles ? articles[0] : null;
+const subFeaturedPosts = hasArticles ? articles.slice(1, 3) : [];
+const trendingPosts = hasArticles ? articles.slice(0, 3) : [];
+
+const ITEMS_PER_PAGE = 6;
+const totalPages = Math.ceil(articles.length / ITEMS_PER_PAGE);
+const showPagination = articles.length > ITEMS_PER_PAGE;
+---
+
+<Layout
+  title="Artikel & Pembaruan | Enviro Jaya Tech"
+  description="Wawasan terbaru seputar kepatuhan lingkungan, regulasi KLHK, dan teknologi pemantauan air limbah SPARING."
+  siteTitle="Enviro Jaya Tech"
+>
+  <div class="artikel-page-wrap">
+    {hasArticles && featuredPost ? (
+      <>
+        <section class="artikel-section-1">
+          <div class="artikel-container">
+            <div class="artikel-grid">
+              
+              <div class="featured-column">
+                <a
+                  href={featuredPost.link}
+                  class="main-featured-card"
+                  aria-label={featuredPost.title}
+                >
+                  <img
+                    src={featuredPost.imageUrl || "/logo.png"}
+                    alt={featuredPost.title}
+                    class="card-bg-img"
+                    loading="eager"
+                  />
+                  <div class="card-overlay"></div>
+                  <div class="card-content">
+                    <h2 class="main-card-title">{featuredPost.title}</h2>
+                    <p class="main-card-desc">{featuredPost.excerpt}</p>
+                    <div class="main-card-date">{featuredPost.formattedDate}</div>
+                  </div>
+                </a>
+
+                <div class="sub-featured-grid">
+                  {subFeaturedPosts.map((post) => (
+                    <a
+                      href={post.link}
+                      class="sub-featured-card"
+                      aria-label={post.title}
+                    >
+                      <img
+                        src={post.imageUrl || "/logo.png"}
+                        alt={post.title}
+                        class="card-bg-img"
+                        loading="lazy"
+                      />
+                      <div class="card-overlay"></div>
+                      <div class="card-content">
+                        <h3 class="sub-card-title">{post.title}</h3>
+                        <p class="sub-card-desc">{post.excerpt}</p>
+                        <div class="sub-card-date">{post.formattedDate}</div>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <aside class="sidebar-column">
+                <div class="trending-widget">
+                  <div class="trending-header">
+                    <span class="trending-bar" aria-hidden="true"></span>
+                    <h2 class="trending-title">Trending</h2>
+                  </div>
+
+                  <div class="trending-list">
+                    {trendingPosts.map((post) => (
+                      <a
+                        href={post.link}
+                        class="trending-item"
+                      >
+                        <div class="trending-info">
+                          <h3 class="trending-post-title">{post.title}</h3>
+                          <div class="trending-meta">
+                            <span class="trending-author">
+                              Tim Enviro
+                              <svg
+                                class="verified-check"
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                                aria-label="Verified"
+                              >
+                                <circle cx="12" cy="12" r="10" fill="#2563eb" />
+                                <path
+                                  d="M8.5 12.5L10.5 14.5L15.5 9.5"
+                                  stroke="#ffffff"
+                                  stroke-width="2.2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                />
+                              </svg>
+                            </span>
+                            <span class="trending-dot">•</span>
+                            <span class="trending-time">
+                              {post.relativeTimeId || post.relativeTime}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div class="trending-thumb-wrap">
+                          <img
+                            src={post.imageUrl || "/logo.png"}
+                            alt={post.title}
+                            class="trending-thumb"
+                            loading="lazy"
+                          />
+                        </div>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="callout-widget">
+                  <span class="callout-tag">BANTUAN KEPATUHAN CEPAT</span>
+                  <h3 class="callout-title">Pabrik Anda Masuk 12 Sektor Wajib?</h3>
+                  <p class="callout-desc">
+                    Konsultasikan audit pra-koneksi SISPEK &amp; pemilihan sensor telemetri
+                  </p>
+                  <a
+                    href="https://api.whatsapp.com/send/?phone=+6282133822476&text=Hai+Admin+Enviro+Jaya+Tech+Saya+Tertarik+dengan+SPARING&type=phone_number&app_absent=0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="callout-btn"
+                  >
+                    Chat Admin via WhatsApp
+                  </a>
+                </div>
+              </aside>
+
+            </div>
+          </div>
+        </section>
+
+        <section class="artikel-section-2">
+          <div class="artikel-container">
+            <div class="section-2-header">
+              <h2 class="section-2-title">Artikel Lainnya</h2>
+            </div>
+
+            <div class="artikel-cards-grid" id="articleCardsGrid">
+              {articles.map((post, idx) => {
+                const pageNum = Math.floor(idx / ITEMS_PER_PAGE) + 1;
+                return (
+                  <article
+                    class="article-grid-card"
+                    data-page={String(pageNum)}
+                    style={pageNum > 1 ? "display: none;" : ""}
+                  >
+                    <div class="card-thumb-wrap">
+                      <img
+                        src={post.imageUrl || "/logo.png"}
+                        alt={post.title}
+                        class="card-thumb-img"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="card-grid-body">
+                      <h3 class="card-grid-title" title={post.title}>
+                        <a href={post.link}>
+                          {post.title}
+                        </a>
+                      </h3>
+                      <p class="card-grid-excerpt">
+                        {post.excerpt}
+                      </p>
+                      <div class="card-grid-footer">
+                        <div class="card-date-wrap">
+                          <svg
+                            class="calendar-icon"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                          </svg>
+                          <span>{post.formattedDateId || post.formattedDate}</span>
+                        </div>
+                        <a
+                          href={post.link}
+                          class="card-arrow-btn"
+                          aria-label={`Baca selengkapnya ${post.title}`}
+                        >
+                          <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                          </svg>
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {showPagination && (
+              <div class="pagination-wrap" id="paginationWrap">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                  <button
+                    class={`page-btn ${pageNum === 1 ? "active" : ""}`}
+                    data-page={String(pageNum)}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
+                {totalPages > 1 && (
+                  <button class="page-btn next-btn" data-next="true">
+                    Selanjutnya &rsaquo;
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      </>
+    ) : (
+      <section class="artikel-section-1">
+        <div class="artikel-container">
+          <div class="empty-state-card">
+            <div class="empty-state-icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path>
+                <path d="M6 6h10"></path>
+                <path d="M6 10h10"></path>
+              </svg>
+            </div>
+            <h2 class="empty-state-title">Belum Ada Artikel Dipublikasikan</h2>
+            <p class="empty-state-desc">
+              Halaman ini telah dihubungkan langsung ke website Anda. Artikel yang Anda terbitkan melalui dashboard WordPress Anda akan otomatis muncul di sini dengan desain majalah dan grid lengkap.
+            </p>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- ========================================================
+         BANNER CTA (PERSIS DENGAN BERANDA & PRODUK)
+         ======================================================== -->
+    <div class="cta-wrapper">
+      <div class="cta-container">
+        <img
+          decoding="async"
+          class="cta-bg"
+          src="https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/LEWS-8.png"
+          alt="Background CTA"
+        />
+        <div class="cta-overlay"></div>
+        <div class="cta-content">
+          <h2 class="cta-title">Dapatkan Solusi Terbaik Untuk Kebutuhan Anda!</h2>
+          <p class="cta-desc">
+            Konsultasikan kebutuhan monitoring kualitas air limbah bersama tim kami, mulai dari perencanaan, instalasi, hingga pemeliharaan sistem.
+          </p>
+          <a
+            href="https://wa.me/6282133822476?text=Halo%20Admin%20Enviro%20Jaya%20Tech%2C%20saya%20ingin%20konsultasi%20mengenai%20perangkat%20SPARING%20dan%20kepatuhan%20SISPEK%20KLHK."
+            class="cta-button"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Konsultasikan Sekarang
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         FOOTER RESMI ENVIRO JAYA TECH (PERSIS DENGAN HALAMAN LAIN)
+         ======================================================== -->
+    <div class="site-footer">
+      <div class="footer-container">
+        <!-- Kolom 1: Brand & Hak Cipta -->
+        <div class="footer-brand">
+          <p class="footer-desc">
+            Solusi terintegrasi Sistem Pemantauan Kualitas Air Limbah Terus Menerus Dalam Jaringan (SPARING) resmi berstandar KLHK.
+          </p>
+          <p class="footer-copy">© 2025 PT Enviro Jaya Tech. Hak Cipta Dilindungi.</p>
+        </div>
+
+        <!-- Kolom 2: Navigasi -->
+        <div class="footer-links">
+          <h4 class="footer-title">Halaman</h4>
+          <ul>
+            <li><a href="/">Beranda</a></li>
+            <li><a href="/produk">Produk</a></li>
+            <li><a href="/artikel">Artikel</a></li>
+            <li><a href="/tentang-kami">Tentang Kami</a></li>
+            <li><a href="/faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <!-- Kolom 3: Kontak -->
+        <div class="footer-contact">
+          <h4 class="footer-title">Kontak &amp; Lokasi</h4>
+          <ul>
+            <li>
+              <span>Cikarang</span>
+            </li>
+            <li>
+              <span>082133822476</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  function initPagination() {
+    const cards = document.querySelectorAll<HTMLElement>(".article-grid-card");
+    const paginationWrap = document.getElementById("paginationWrap");
+    if (!cards.length) return;
+
+    // Jika jumlah kartu 6 atau kurang, sembunyikan paginasi dan tampilkan semua kartu
+    if (cards.length <= 6) {
+      if (paginationWrap) paginationWrap.style.display = "none";
+      cards.forEach((card) => {
+        card.style.display = "flex";
+      });
+      return;
+    }
+
+    const pageButtons = document.querySelectorAll<HTMLElement>(".page-btn[data-page]");
+    const nextBtn = document.querySelector<HTMLElement>(".page-btn[data-next]");
+    let currentPage = 1;
+    const totalPages = Math.ceil(cards.length / 6);
+
+    function setPage(page: number) {
+      currentPage = page;
+      cards.forEach((card) => {
+        const cardPage = Number(card.getAttribute("data-page"));
+        if (cardPage === page) {
+          card.style.display = "flex";
+        } else {
+          card.style.display = "none";
+        }
+      });
+
+      pageButtons.forEach((btn) => {
+        const btnPage = Number(btn.getAttribute("data-page"));
+        if (btnPage === page) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      if (nextBtn) {
+        if (currentPage >= totalPages) {
+          nextBtn.style.opacity = "0.4";
+          nextBtn.style.pointerEvents = "none";
+        } else {
+          nextBtn.style.opacity = "1";
+          nextBtn.style.pointerEvents = "auto";
+        }
+      }
+    }
+
+    pageButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetPage = Number(btn.getAttribute("data-page"));
+        if (targetPage) {
+          setPage(targetPage);
+          const section2 = document.querySelector(".artikel-section-2");
+          if (section2) section2.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    });
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) {
+          setPage(currentPage + 1);
+          const section2 = document.querySelector(".artikel-section-2");
+          if (section2) section2.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    }
+
+    // Awal: tampilkan halaman 1
+    setPage(1);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initPagination);
+  } else {
+    initPagination();
+  }
+</script>
+
+<style is:global>
+  /* ========================================================
+     PENGATURAN UMUM HALAMAN ARTIKEL
+     ======================================================== */
+  .artikel-page-wrap {
+    width: 100%;
+    position: relative;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ========================================================
+     SECTION 1: HERO & MAGAZINE GRID (.artikel-section-1)
+     ======================================================== */
+  .artikel-section-1 {
+    width: 100%;
+    padding: 4rem 2rem 5.5rem;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    background-color: #ffffff;
+  }
+
+  .artikel-container {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .artikel-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr);
+    gap: 2.25rem;
+    align-items: start;
+    box-sizing: border-box;
+  }
+
+  /* ========================================================
+     EMPTY STATE (JIKA BELUM ADA ARTIKEL DI WEBSITE)
+     ======================================================== */
+  .empty-state-card {
+    width: 100%;
+    min-height: 400px;
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    box-sizing: border-box;
+    margin: 1rem 0 2rem;
+  }
+
+  .empty-state-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #eff6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .empty-state-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 0.85rem 0;
+  }
+
+  .empty-state-desc {
+    font-size: 1rem;
+    color: #64748b;
+    max-width: 580px;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  /* ========================================================
+     KOLOM KIRI: MAIN & SUB FEATURED CARDS
+     ======================================================== */
+  .featured-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+  }
+
+  /* 1. Big Main Featured Card */
+  .main-featured-card {
+    position: relative;
+    width: 100%;
+    height: 380px;
+    border-radius: 18px;
+    overflow: hidden;
+    background-color: #0f172a;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    text-decoration: none;
+    display: block;
+    box-sizing: border-box;
+  }
+
+  .card-bg-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.6s cubic-bezier(0.2, 0, 0.2, 1);
+    z-index: 1;
+    display: block;
+  }
+
+  .main-featured-card:hover .card-bg-img,
+  .sub-featured-card:hover .card-bg-img {
+    transform: scale(1.04);
+  }
+
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(15, 23, 42, 0.05) 0%,
+      rgba(15, 23, 42, 0.35) 40%,
+      rgba(15, 23, 42, 0.92) 100%
+    );
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .card-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 2.25rem 2rem 2rem 2rem;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+
+  .main-card-title {
+    font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.3;
+    margin: 0 0 0.65rem 0;
+    letter-spacing: -0.02em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .main-card-desc {
+    font-size: 0.925rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 0 0 0.85rem 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 95%;
+  }
+
+  .main-card-date {
+    font-size: 0.825rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 500;
+  }
+
+  /* 2. Sub-Featured Grid (2 Kolom di Bawah Main Card) */
+  .sub-featured-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .sub-featured-card {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    border-radius: 18px;
+    overflow: hidden;
+    background-color: #0f172a;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.06);
+    text-decoration: none;
+    display: block;
+    box-sizing: border-box;
+  }
+
+  .sub-featured-card .card-content {
+    padding: 1.5rem 1.35rem 1.35rem 1.35rem;
+  }
+
+  .sub-card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.35;
+    margin: 0 0 0.45rem 0;
+    letter-spacing: -0.01em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .sub-card-desc {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.82);
+    margin: 0 0 0.6rem 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .sub-card-date {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.68);
+    font-weight: 500;
+  }
+
+  /* ========================================================
+     KOLOM KANAN: SIDEBAR (TRENDING & CALLOUT BOX)
+     ======================================================== */
+  .sidebar-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* 1. Trending Widget */
+  .trending-widget {
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+
+  .trending-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .trending-bar {
+    width: 4px;
+    height: 22px;
+    background-color: #881337;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .trending-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .trending-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .trending-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    text-decoration: none;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid #f1f5f9;
+    box-sizing: border-box;
+  }
+
+  .trending-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .trending-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .trending-post-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.35;
+    margin: 0;
+    letter-spacing: -0.01em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.2s ease;
+  }
+
+  .trending-item:hover .trending-post-title {
+    color: #2563eb;
+  }
+
+  .trending-meta {
+    font-size: 0.775rem;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    line-height: 1;
+  }
+
+  .trending-author {
+    color: #475569;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .verified-check {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .trending-dot {
+    color: #cbd5e1;
+    font-size: 0.8rem;
+  }
+
+  .trending-time {
+    color: #64748b;
+  }
+
+  .trending-thumb-wrap {
+    width: 76px;
+    height: 68px;
+    border-radius: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: #f1f5f9;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .trending-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+
+  .trending-item:hover .trending-thumb {
+    transform: scale(1.08);
+  }
+
+  /* 2. Callout Box (Bantuan Kepatuhan Cepat) */
+  .callout-widget {
+    background-color: #2563eb;
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem;
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.2);
+    box-sizing: border-box;
+  }
+
+  .callout-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #bfdbfe;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .callout-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.3;
+    margin: 0 0 0.6rem 0;
+    letter-spacing: -0.015em;
+  }
+
+  .callout-desc {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #e0e7ff;
+    margin: 0 0 1.35rem 0;
+  }
+
+  .callout-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background-color: #ffffff;
+    color: #2563eb;
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    box-sizing: border-box;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+
+  .callout-btn:hover {
+    background-color: #f8fafc;
+    transform: translateY(-2px);
+  }
+
+  /* ========================================================
+     SECTION 2: ARTIKEL LAINNYA (.artikel-section-2)
+     ======================================================== */
+  .artikel-section-2 {
+    width: 100%;
+    padding: 1.5rem 2rem 5rem;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    background-color: #ffffff;
+  }
+
+  .section-2-header {
+    margin-bottom: 2.25rem;
+    text-align: left;
+  }
+
+  .section-2-title {
+    font-size: clamp(1.6rem, 2.5vw, 2.1rem);
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  /* Grid 3 Kolom */
+  .artikel-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  /* Card Grid Artikel */
+  .article-grid-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    box-sizing: border-box;
+  }
+
+  .article-grid-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.07);
+    border-color: #cbd5e1;
+  }
+
+  .card-thumb-wrap {
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
+    background-color: #f1f5f9;
+    position: relative;
+  }
+
+  .card-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  .article-grid-card:hover .card-thumb-img {
+    transform: scale(1.05);
+  }
+
+  .card-grid-body {
+    padding: 1.35rem 1.25rem 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    box-sizing: border-box;
+  }
+
+  .card-grid-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.38;
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.01em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.76em;
+  }
+
+  .card-grid-title a {
+    color: #0f172a;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .card-grid-title a:hover {
+    color: #2563eb;
+  }
+
+  .card-grid-excerpt {
+    font-size: 0.825rem;
+    line-height: 1.55;
+    color: #64748b;
+    margin: 0 0 1.25rem 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 3.85em;
+  }
+
+  .card-grid-footer {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-date-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.775rem;
+    color: #64748b;
+    font-weight: 500;
+  }
+
+  .calendar-icon {
+    stroke: #94a3b8;
+    flex-shrink: 0;
+  }
+
+  .card-arrow-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .card-arrow-btn:hover {
+    background-color: #1d4ed8;
+    transform: translateX(2px);
+  }
+
+  /* Paginasi */
+  .pagination-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 3.5rem;
+  }
+
+  .page-btn {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    border-radius: 8px;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    font-family: inherit;
+  }
+
+  .page-btn:hover {
+    border-color: #cbd5e1;
+    color: #2563eb;
+    background-color: #f8fafc;
+  }
+
+  .page-btn.active {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+  }
+
+  .page-btn.next-btn {
+    padding: 0.45rem 1.15rem;
+  }
+
+  /* ========================================================
+     BANNER CTA (PERSIS DENGAN BERANDA & PRODUK)
+     ======================================================== */
+  .cta-wrapper {
+    width: 100% !important;
+    padding: 5rem 2rem 5.5rem !important;
+    box-sizing: border-box !important;
+    background-color: #ffffff !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+
+  .cta-container {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 1200px !important;
+    min-height: 440px !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18) !important;
+    background-color: #0f172a !important;
+    box-sizing: border-box !important;
+  }
+
+  .cta-bg,
+  .cta-container img.cta-bg {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    z-index: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    transition: transform 0.5s ease !important;
+  }
+
+  .cta-container:hover .cta-bg {
+    transform: scale(1.03) !important;
+  }
+
+  .cta-overlay {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.94) 0%,
+      rgba(0, 0, 0, 0.82) 35%,
+      rgba(0, 0, 0, 0.3) 68%,
+      transparent 100%
+    ) !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+  }
+
+  .cta-content {
+    position: relative !important;
+    z-index: 3 !important;
+    width: 100% !important;
+    max-width: 520px !important;
+    padding: 3.5rem 4rem !important;
+    color: #ffffff !important;
+    text-align: left !important;
+    box-sizing: border-box !important;
+  }
+
+  .cta-title {
+    font-size: clamp(1.85rem, 2.5vw, 2.35rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    color: #ffffff !important;
+    margin: 0 0 1.25rem 0 !important;
+    max-width: 460px !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  .cta-desc {
+    font-size: clamp(0.925rem, 1.1vw, 1rem) !important;
+    line-height: 1.65 !important;
+    color: #e2e8f0 !important;
+    margin: 0 0 2rem 0 !important;
+    max-width: 440px !important;
+    font-weight: 400 !important;
+  }
+
+  .cta-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    padding: 12px 30px !important;
+    border-radius: 9999px !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+    text-decoration: none !important;
+    transition: all 0.25s ease !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+    border: none !important;
+    margin: 0 !important;
+  }
+
+  .cta-button:hover {
+    background-color: #1d4ed8 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45) !important;
+  }
+
+  /* ========================================================
+     FOOTER RESMI ENVIRO JAYA TECH (PERSIS DENGAN BERANDA & PRODUK)
+     ======================================================== */
+  .site-footer {
+    width: 100% !important;
+    background-color: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+    border-bottom: none !important;
+    padding: 4.5rem 2rem 3.5rem 2rem !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    font-family: inherit !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+
+  .footer-container {
+    width: 100% !important;
+    max-width: 1240px !important;
+    margin: 0 auto !important;
+    display: grid !important;
+    grid-template-columns: 1.5fr 1fr 1.5fr !important;
+    gap: 3.5rem !important;
+    align-items: start !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Kolom 1: Brand & Logo */
+  .footer-brand {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Hilangkan ::before jika ada gambar logo di dalam footer-brand */
+  .footer-brand:has(img)::before,
+  .footer-brand:has(.footer-logo-img)::before {
+    display: none !important;
+    content: none !important;
+    margin: 0 !important;
+    height: 0 !important;
+  }
+
+  /* Styling gambar logo dari WordPress agar sejajar sempurna */
+  .footer-brand img,
+  .footer-brand .footer-logo-img {
+    display: block !important;
+    max-width: 190px !important;
+    width: auto !important;
+    height: 42px !important;
+    max-height: 42px !important;
+    object-fit: contain !important;
+    object-position: left center !important;
+    margin: 0 0 1.25rem 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Fallback jika tidak ada tag img */
+  .footer-brand:not(:has(img))::before {
+    content: "" !important;
+    display: block !important;
+    width: 180px !important;
+    height: 42px !important;
+    background: url('/logo.png') no-repeat left center !important;
+    background-size: contain !important;
+    margin: 0 0 1.25rem 0 !important;
+    padding: 0 !important;
+  }
+
+  .footer-desc {
+    color: #334155 !important;
+    font-size: 0.925rem !important;
+    line-height: 1.65 !important;
+    max-width: 340px !important;
+    margin: 0 0 1.75rem 0 !important;
+    padding: 0 !important;
+  }
+
+  .footer-copy {
+    color: #64748b !important;
+    font-size: 0.85rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Judul Kolom (Halaman, Kontak & Lokasi) dibuat tinggi 42px agar sejajar lurus dengan Logo */
+  .footer-title {
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    margin: 0 0 1.25rem 0 !important;
+    padding: 0 !important;
+    letter-spacing: -0.01em !important;
+    line-height: 1.2 !important;
+    display: flex !important;
+    align-items: center !important;
+    height: 42px !important;
+  }
+
+  /* Kolom 2: Navigasi Links */
+  .footer-links ul {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.85rem !important;
+  }
+
+  .footer-links li {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .footer-links a {
+    color: #334155 !important;
+    text-decoration: none !important;
+    font-size: 0.95rem !important;
+    font-weight: 500 !important;
+    transition: color 0.2s ease, transform 0.2s ease !important;
+    display: inline-block !important;
+  }
+
+  .footer-links a:hover {
+    color: #2563eb !important;
+    transform: translateX(2px) !important;
+  }
+
+  /* Kolom 3: Kontak & Lokasi */
+  .footer-contact ul {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1.25rem !important;
+  }
+
+  .footer-contact li {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 0.85rem !important;
+  }
+
+  /* Ikon Pin Lokasi */
+  .footer-contact li:first-child::before {
+    content: "" !important;
+    display: inline-block !important;
+    width: 22px !important;
+    height: 22px !important;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f172a'%3E%3Cpath d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z'/%3E%3C/svg%3E") no-repeat center !important;
+    background-size: contain !important;
+    margin-top: 2px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Ikon Telepon */
+  .footer-contact li:nth-child(2)::before {
+    content: "" !important;
+    display: inline-block !important;
+    width: 20px !important;
+    height: 20px !important;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f172a'%3E%3Cpath d='M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-2.2 2.2a15.045 15.045 0 0 1-6.59-6.59l2.2-2.21a.96.96 0 0 0 .25-1.01A11.36 11.36 0 0 1 8.5 3.99c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-.99-1.11z'/%3E%3C/svg%3E") no-repeat center !important;
+    background-size: contain !important;
+    margin-top: 2px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .footer-contact span {
+    color: #334155 !important;
+    font-size: 0.95rem !important;
+    line-height: 1.5 !important;
+  }
+
+  /* ========================================================
+     RESPONSIF TABLET & MOBILE
+     ======================================================== */
+  @media (max-width: 992px) {
+    .artikel-grid {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .artikel-cards-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 1.5rem !important;
+    }
+
+    .main-featured-card {
+      height: 350px;
+    }
+
+    .sidebar-column {
+      margin-top: 0.5rem;
+    }
+
+    .cta-container {
+      min-height: 400px !important;
+    }
+
+    .cta-content {
+      padding: 3rem 2.5rem !important;
+      max-width: 100% !important;
+    }
+
+    .footer-container {
+      grid-template-columns: 1fr !important;
+      gap: 2.5rem !important;
+    }
+
+    .site-footer {
+      padding: 3.5rem 1.5rem 2.5rem 1.5rem !important;
+    }
+
+    .footer-desc {
+      max-width: 100% !important;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .artikel-section-1 {
+      padding: 3rem 1.25rem 3rem;
+    }
+
+    .artikel-section-2 {
+      padding: 1rem 1.25rem 4.5rem !important;
+    }
+
+    .artikel-cards-grid {
+      grid-template-columns: 1fr !important;
+      gap: 1.25rem !important;
+    }
+
+    .card-grid-title {
+      min-height: auto !important;
+    }
+
+    .card-grid-excerpt {
+      min-height: auto !important;
+    }
+
+    .main-featured-card {
+      height: 320px;
+    }
+
+    .main-featured-card .card-content {
+      padding: 1.5rem 1.25rem;
+    }
+
+    .main-card-title {
+      font-size: 1.25rem !important;
+      line-height: 1.35 !important;
+      margin-bottom: 0.5rem !important;
+    }
+
+    .main-card-desc {
+      font-size: 0.85rem !important;
+      -webkit-line-clamp: 2 !important;
+      margin-bottom: 0.75rem !important;
+    }
+
+    .sub-featured-grid {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .sub-featured-card {
+      height: 220px;
+    }
+
+    .sub-featured-card .card-content {
+      padding: 1.25rem 1.15rem;
+    }
+
+    .sub-card-title {
+      font-size: 1rem !important;
+      line-height: 1.35 !important;
+    }
+
+    .sub-card-desc {
+      display: none !important;
+    }
+
+    .trending-thumb-wrap {
+      width: 68px;
+      height: 60px;
+    }
+
+    .cta-wrapper {
+      padding: 3.5rem 1.25rem !important;
+    }
+
+    .cta-container {
+      min-height: 380px !important;
+      border-radius: 16px !important;
+    }
+
+    .cta-content {
+      padding: 2.25rem 1.5rem !important;
+    }
+
+    .cta-title {
+      font-size: 1.55rem !important;
+    }
+
+    .cta-button {
+      width: 100% !important;
+      text-align: center !important;
+    }
+
+    .cta-overlay {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.75) 0%,
+        rgba(0, 0, 0, 0.95) 100%
+      ) !important;
+    }
+  }
+</style>
+
