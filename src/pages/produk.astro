@@ -52,6 +52,13 @@ const iconManfaat3 = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height=
 
 const iconManfaat4 = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="#2563eb" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M12 22V2s8 3 8 3v7c0 6-8 10-8 10z" fill="#1d4ed8" stroke="#1d4ed8"></path></svg>`;
 
+// Ikon SVG untuk 5 Parameter Kualitas Air Limbah (Section Monitoring Kualitas Air Limbah)
+const iconParamPH = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v4.8a2 2 0 0 1-.5 1.3L4.2 15.6a3 3 0 0 0 2.3 4.4h11a3 3 0 0 0 2.3-4.4l-5.3-7.5a2 2 0 0 1-.5-1.3V2"></path><path d="M8.5 2h7"></path><path d="M7 16h10"></path></svg>`;
+const iconParamTSS = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"></path><circle cx="10" cy="14" r="1.2" fill="currentColor"></circle><circle cx="14" cy="13" r="1.2" fill="currentColor"></circle><circle cx="12" cy="17" r="1.2" fill="currentColor"></circle></svg>`;
+const iconParamCOD = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="5" cy="5" r="2"></circle><circle cx="19" cy="19" r="2"></circle><line x1="10" y1="10" x2="6.5" y2="6.5"></line><line x1="14" y1="10" x2="17.5" y2="6.5"></line><line x1="10" y1="14" x2="6.5" y2="17.5"></line><line x1="14" y1="14" x2="17.5" y2="17.5"></line></svg>`;
+const iconParamDebit = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 3.5-3.5"></path><path d="M20.3 18c.4-1 .7-2 .7-3.1a9 9 0 1 0-18 0c0 1.1.3 2.1.7 3.1"></path><path d="M2 21h20"></path></svg>`;
+const iconParamNH3 = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"></circle><circle cx="5" cy="17" r="2"></circle><circle cx="12" cy="18" r="2"></circle><circle cx="19" cy="17" r="2"></circle><line x1="10.2" y1="9.5" x2="6.5" y2="15"></line><line x1="12" y1="10" x2="12" y2="16"></line><line x1="13.8" y1="9.5" x2="17.5" y2="15"></line></svg>`;
+
 let contentHtml = pageData?.content || "";
 if (contentHtml) {
   // Arahkan tombol "Konsultasi" di Hero ke WhatsApp resmi Enviro Jaya Tech
@@ -86,6 +93,40 @@ if (contentHtml) {
     .replaceAll('<div class="manfaat-icon icon-2"></div>', `<div class="manfaat-icon icon-2">${iconManfaat2}</div>`)
     .replaceAll('<div class="manfaat-icon icon-3"></div>', `<div class="manfaat-icon icon-3">${iconManfaat3}</div>`)
     .replaceAll('<div class="manfaat-icon icon-4"></div>', `<div class="manfaat-icon icon-4">${iconManfaat4}</div>`);
+
+  // Format ulang bagian Parameter: berjejer ke samping kanan (horizontal) dengan logo di bawah nama
+  const parameterCardsHtml = `
+    <div class="info-block parameter-info-block">
+      <h3 class="info-heading">Parameter:</h3>
+      <div class="parameter-grid">
+        <div class="param-card">
+          <span class="param-name">pH</span>
+          <div class="param-icon-box" title="Derajat Keasaman (pH)">${iconParamPH}</div>
+        </div>
+        <div class="param-card">
+          <span class="param-name">TSS</span>
+          <div class="param-icon-box" title="Total Suspended Solids (TSS)">${iconParamTSS}</div>
+        </div>
+        <div class="param-card">
+          <span class="param-name">COD</span>
+          <div class="param-icon-box" title="Chemical Oxygen Demand (COD)">${iconParamCOD}</div>
+        </div>
+        <div class="param-card">
+          <span class="param-name">Debit</span>
+          <div class="param-icon-box" title="Laju Aliran (Debit Air)">${iconParamDebit}</div>
+        </div>
+        <div class="param-card">
+          <span class="param-name">NH3-N</span>
+          <div class="param-icon-box" title="Amoniak Nitrogen (NH3-N)">${iconParamNH3}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  contentHtml = contentHtml.replace(
+    /<div class="info-block">\s*<h3 class="info-heading">\s*Parameter:\s*<\/h3>[\s\S]*?<\/div>\s*<\/div>/i,
+    parameterCardsHtml
+  );
 }
 ---
 
@@ -820,6 +861,84 @@ if (contentHtml) {
   .info-text.list-format p {
     margin: 0;
     line-height: 1.8;
+  }
+
+  /* ========================================================
+     STYLING GRID PARAMETER SPARING (HORIZONTAL & WITH LOGOS)
+     ======================================================== */
+  .wp-entry-content .parameter-info-block,
+  .parameter-info-block {
+    margin: 0.35rem 0 !important;
+  }
+
+  .wp-entry-content .parameter-grid,
+  .parameter-grid {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
+    margin-top: 0.5rem !important;
+    box-sizing: border-box !important;
+  }
+
+  .wp-entry-content .param-card,
+  .param-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    padding: 0.85rem 0.35rem 0.95rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.65rem !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .wp-entry-content .param-card:hover,
+  .param-card:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 10px 20px -3px rgba(15, 23, 42, 0.08) !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .wp-entry-content .param-name,
+  .param-name {
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.01em !important;
+  }
+
+  .wp-entry-content .param-icon-box,
+  .param-icon-box {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+    background: #f1f5f9 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #2563eb !important;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease !important;
+  }
+
+  .wp-entry-content .param-card:hover .param-icon-box,
+  .param-card:hover .param-icon-box {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    transform: scale(1.06) !important;
+  }
+
+  .wp-entry-content .param-icon-box svg,
+  .param-icon-box svg {
+    width: 22px !important;
+    height: 22px !important;
+    display: block !important;
   }
 
   /* ========================================================
@@ -1655,6 +1774,11 @@ if (contentHtml) {
   }
 
   @media (max-width: 600px) {
+    .parameter-grid {
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 0.5rem !important;
+    }
+
     .komponen-grid {
       grid-template-columns: 1fr;
     }
