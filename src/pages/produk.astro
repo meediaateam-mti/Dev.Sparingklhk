@@ -43,6 +43,8 @@ const iconProsesor = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height=
 
 const iconKepatuhan = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 13-7.5 7.5c-.8.8-2 .8-2.8 0s-.8-2 0-2.8L11 10"></path><path d="m16 16 6-6"></path><path d="m8 8 6-6"></path><path d="m9 7 8 8"></path><path d="m21 11-8-8"></path></svg>`;
 
+const iconRealtime = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+
 // Ikon SVG untuk Section 3 (Manfaat Implementasi SPARING)
 const iconManfaat1 = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 10-6-6-6 6"></path><path d="m18 17-6-6-6 6"></path></svg>`;
 
@@ -75,10 +77,31 @@ if (contentHtml) {
     .replace('<div class="icon-slot icon-prosesor"></div>', `<div class="icon-slot icon-prosesor">${iconProsesor}</div>`)
     .replace('<div class="icon-slot icon-kepatuhan"></div>', `<div class="icon-slot icon-kepatuhan">${iconKepatuhan}</div>`);
 
+  // Sisipkan ikon Real-Time ke Kartu 5 (Otomatis & Real-Time)
+  if (!contentHtml.includes('icon-realtime')) {
+    if (contentHtml.includes('<!-- Kartu 5 -->')) {
+      contentHtml = contentHtml.replace(
+        /(<!--\s*Kartu 5\s*-->\s*<div[^>]*class=["'][^"']*?bento-card[^"']*?["'][^>]*>)/i,
+        `$1\n            <div class="icon-slot icon-realtime">${iconRealtime}</div>`
+      );
+    } else {
+      contentHtml = contentHtml.replace(
+        /(<div class="bento-card card-small">\s*<h3[^>]*>(?:Otomatis|IP65))/i,
+        `<div class="bento-card card-small">\n            <div class="icon-slot icon-realtime">${iconRealtime}</div>\n            <h3`
+      );
+    }
+  }
+
   // Sesuaikan teks deskripsi Prosesor Khusus agar cocok dengan referensi desain
   contentHtml = contentHtml.replace(
     /<h3 class="card-title-small">Prosesor Khusus<\/h3>\s*<p class="card-desc-small"><p>[\s\S]*?<\/p>\s*<\/p>/,
     `<h3 class="card-title-small">Prosesor Khusus</h3>\n            <p class="card-desc-small"><p>Arsitektur NPU, GPU, dan CPU terintegrasi untuk pemrosesan.</p></p>`
+  );
+
+  // Hapus kotak stat kosong pada kartu Akurasi Data Tinggi di Section Keunggulan
+  contentHtml = contentHtml.replace(
+    /<div class="card-stat-box">[\s\S]*?<\/div>/gi,
+    ""
   );
 
   // Bersihkan section manfaat yang kosong jika ada draft duplikat dari editor WordPress
@@ -523,46 +546,9 @@ if (contentHtml) {
     margin: 0;
   }
 
+  .wp-entry-content .card-stat-box,
   .card-stat-box {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 1.35rem 2rem;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-    text-align: center;
-    min-width: 175px;
-    flex-shrink: 0;
-  }
-
-  .stat-big-value {
-    display: block;
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: #2563eb;
-    line-height: 1;
-    margin-bottom: 0.5rem;
-    letter-spacing: -0.02em;
-  }
-
-  .stat-label-primary {
-    display: block;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: #64748b;
-    text-transform: uppercase;
-    border-bottom: 1px solid #e2e8f0;
-    padding-bottom: 0.45rem;
-    margin-bottom: 0.45rem;
-  }
-
-  .stat-label-secondary {
-    display: block;
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    color: #94a3b8;
-    text-transform: uppercase;
+    display: none !important;
   }
 
   /* Baris 3 Kartu Bawah */
@@ -582,23 +568,23 @@ if (contentHtml) {
     box-sizing: border-box;
   }
 
-  .card-title-small {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0 0 0.65rem 0;
-    line-height: 1.3;
+  /* Standarisasi Typography Heading Semua Kartu Bawah */
+  .bento-bottom-row .card-title-small,
+  .bento-bottom-row .card-title-large,
+  .bento-bottom-row h3 {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    margin: 0 0 0.65rem 0 !important;
   }
 
-  .card-desc-small,
-  .card-desc-small p {
-    font-size: 0.875rem;
-    color: #64748b;
-    line-height: 1.6;
-    margin: 0;
+  .bento-bottom-row .bento-card:not(.card-blue) .card-title-small,
+  .bento-bottom-row .bento-card:not(.card-blue) .card-title-large,
+  .bento-bottom-row .bento-card:not(.card-blue) h3 {
+    color: #0f172a !important;
   }
 
-  /* Kartu Biru Spesial (Kepatuhan 100%) */
+  /* Kartu Biru Spesial (Lulus Uji Konektivitas) */
   .bento-card.card-blue {
     background-color: #2563eb !important;
     border-color: #2563eb !important;
@@ -612,35 +598,32 @@ if (contentHtml) {
     box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35) !important;
   }
 
-  .card-blue .card-title-small.text-white {
-    font-size: 1.45rem;
-    font-weight: 800;
+  .bento-bottom-row .card-blue .card-title-small,
+  .bento-bottom-row .card-blue .card-title-small.text-white,
+  .bento-bottom-row .card-blue h3 {
     color: #ffffff !important;
-    margin: 0 0 0.4rem 0;
   }
 
-  .card-blue .card-desc-small.text-white {
+  /* Standarisasi Typography Deskripsi Semua Kartu Bawah */
+  .bento-bottom-row .card-desc-small,
+  .bento-bottom-row .card-desc-small p {
+    font-size: 0.885rem !important;
+    color: #64748b !important;
+    line-height: 1.6 !important;
+    margin: 0 !important;
+  }
+
+  .bento-bottom-row .card-blue .card-desc-small,
+  .bento-bottom-row .card-blue .card-desc-small p,
+  .bento-bottom-row .card-blue .card-desc-small.text-white {
     color: rgba(255, 255, 255, 0.95) !important;
-    font-size: 0.925rem;
-    font-weight: 500;
-    line-height: 1.45;
-    margin: 0;
+    font-size: 0.885rem !important;
+    font-weight: 400 !important;
+    line-height: 1.6 !important;
   }
 
-  /* Kartu IP65 Ketahanan */
-  .card-title-large.text-blue {
-    font-size: 1.85rem;
-    font-weight: 800;
-    color: #2563eb;
-    line-height: 1.1;
-    margin: 0 0 0.35rem 0;
-  }
-
-  .card-subtitle-small {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0 0 0.65rem 0;
+  .bento-bottom-row .card-subtitle-small:empty {
+    display: none !important;
   }
 
   /* ========================================================
@@ -1736,8 +1719,7 @@ if (contentHtml) {
     }
 
     .card-stat-box {
-      width: 100%;
-      box-sizing: border-box;
+      display: none !important;
     }
 
     .bento-bottom-row {

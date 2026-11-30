@@ -363,61 +363,11 @@ if (contentHtml) {
     }
   }
 
-  // Fallback 4 kartu artikel resmi jika API belum siap
-  const fallbackArticles: ExternalArticle[] = [
-    {
-      id: 101,
-      title: "Pentingnya Sistem Pemantauan Kualitas Air Limbah Industri",
-      slug: "pentingnya-sistem-pemantauan-kualitas-air-limbah-industri",
-      link: "/posts/mengenal-sparing-klhk-masa-depan-pemantauan-air-limbah-industri-secara-real-time-dan-terintegrasi",
-      date: "2026-10-21T08:00:00",
-      formattedDate: "October 21, 2026",
-      relativeTime: "4 weeks ago",
-      excerpt: "Sistem pemantauan kualitas air limbah adalah solusi yang mendukung dalam upaya pemantauan kualitas air limbah secara terus menerus dan dalam jaringan...",
-      imageUrl: "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/12_DSF2635-1024x576-1.jpg"
-    },
-    {
-      id: 102,
-      title: "Pengaruh Air Limbah Pada Ekosistem Sungai",
-      slug: "pengaruh-air-limbah-pada-ekosistem-sungai",
-      link: "/posts/mengenal-sparing-klhk-masa-depan-pemantauan-air-limbah-industri-secara-real-time-dan-terintegrasi-copy",
-      date: "2026-09-29T08:00:00",
-      formattedDate: "September 29, 2026",
-      relativeTime: "2 months ago",
-      excerpt: "Pencemaran air adalah masuknya komponen lain ke dalam air (baik sungai, danau, maupun laut) yang mengakibatkan penurunan kualitas air...",
-      imageUrl: "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/DSF5349.jpg-2048x1365-1.jpeg"
-    },
-    {
-      id: 103,
-      title: "Pengaruh Air Limbah Pada Ekosistem Sungai",
-      slug: "pengaruh-air-limbah-pada-ekosistem-sungai-2",
-      link: "/posts/mengenal-sparing-klhk-masa-depan-pemantauan-air-limbah-industri-secara-real-time-dan-terintegrasi-copy-copy",
-      date: "2026-09-29T08:00:00",
-      formattedDate: "September 29, 2026",
-      relativeTime: "2 months ago",
-      excerpt: "Pencemaran air adalah masuknya komponen lain ke dalam air (baik sungai, danau, maupun laut) yang mengakibatkan penurunan kualitas air...",
-      imageUrl: "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/DSF5349.jpg-2048x1365-1.jpeg"
-    },
-    {
-      id: 104,
-      title: "Pengaruh Air Limbah Pada Ekosistem Sungai",
-      slug: "pengaruh-air-limbah-pada-ekosistem-sungai-3",
-      link: "/posts/mengenal-sparing-klhk-masa-depan-pemantauan-air-limbah-industri-secara-real-time-dan-terintegrasi-copy-copy-copy",
-      date: "2026-09-21T08:00:00",
-      formattedDate: "September 21, 2026",
-      relativeTime: "2 months ago",
-      excerpt: "Pencemaran air adalah masuknya komponen lain ke dalam air (baik sungai, danau, maupun laut) yang mengakibatkan penurunan kualitas air...",
-      imageUrl: "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/DSF5349.jpg-2048x1365-1.jpeg"
-    }
-  ];
+  // Ambil artikel terbaru murni langsung dari data WordPress (maksimal 4 artikel)
+  // Jumlah artikel akan otomatis mengikuti apa yang ada di WordPress tanpa dummy/fallback hardcoded
+  const displayArticles = (latestArticles || []).slice(0, 4);
 
-  const displayArticles = (latestArticles && latestArticles.length >= 4)
-    ? latestArticles.slice(0, 4)
-    : (latestArticles && latestArticles.length > 0)
-      ? [...latestArticles, ...fallbackArticles].slice(0, 4)
-      : fallbackArticles;
-
-  // 4 Kartu Artikel & Pembaruan
+  // Kartu Artikel & Pembaruan
   const clockSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block; vertical-align:-1px; margin-right:3px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
 
   const cardsHtml = displayArticles
@@ -447,7 +397,7 @@ if (contentHtml) {
     })
     .join("\n");
 
-  const articlesHtml = `
+  const articlesHtml = displayArticles.length > 0 ? `
     <section class="articles-section">
       <div class="articles-container">
         <div class="articles-header">
@@ -459,7 +409,7 @@ if (contentHtml) {
         </div>
       </div>
     </section>
-  `;
+  ` : "";
 
   // HTML Cadangan CTA & Footer Resmi
   const defaultCtaFooterHtml = `
@@ -1099,23 +1049,31 @@ if (contentHtml) {
     display: flex !important;
     flex-direction: column !important;
     text-align: left !important;
+    gap: 1.5rem !important;
   }
 
   .wp-entry-content .info-card .card-title {
     font-size: clamp(1.4rem, 2.2vw, 1.75rem) !important;
     font-weight: 800 !important;
     color: #0f172a !important;
-    margin: 0 0 1.25rem 0 !important;
+    margin: 0 !important;
     letter-spacing: -0.01em !important;
     line-height: 1.3 !important;
   }
 
+  /* Beri jarak yang jelas antara deskripsi perangkat dan dasar hukum */
+  .wp-entry-content .info-card p,
   .wp-entry-content .info-card .card-desc,
   .wp-entry-content .info-card .card-desc p {
     font-size: 0.95rem !important;
-    line-height: 1.7 !important;
+    line-height: 1.75 !important;
     color: #475569 !important;
-    margin: 0 0 1.25rem 0 !important;
+    margin: 0 0 1.5rem 0 !important;
+  }
+
+  .wp-entry-content .info-card p:last-of-type,
+  .wp-entry-content .info-card .card-desc:last-of-type {
+    margin-bottom: 0 !important;
   }
 
   /* Baris 3 Kartu Fitur (Lolos Uji, Pemantauan, Integrasi) */
@@ -1774,10 +1732,10 @@ if (contentHtml) {
     max-width: 650px !important;
   }
 
-  /* Grid 4 Kolom */
+  /* Grid Kolom Artikel */
   .wp-entry-content .articles-grid {
     display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) !important;
     gap: 1.5rem !important;
     box-sizing: border-box !important;
   }
