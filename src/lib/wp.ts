@@ -17,10 +17,8 @@ const WP_URL =
 const customAgent = new Agent({
   connect: {
     family: 4,
-    lookup: (hostname, _options, callback) => {
-      dns.lookup(hostname, { family: 4, all: true }, (err, addresses) => {
-        callback(err as Error | null, addresses as any);
-      });
+    lookup: (hostname, options, callback) => {
+      dns.lookup(hostname, { ...(options || {}), family: 4 }, callback);
     },
     timeout: 8000,
   },
@@ -236,6 +234,7 @@ export const GET_ALL_POSTS = `
         title
         slug
         excerpt
+        content
         date
         author {
           node {
@@ -296,6 +295,7 @@ export interface ExternalArticle {
 function decodeHtmlEntities(text: string): string {
   if (!text) return "";
   return text
+    .replace(/&nbsp;|&#160;/g, " ")
     .replace(/&#8211;/g, "–")
     .replace(/&#8212;/g, "—")
     .replace(/&amp;/g, "&")
@@ -303,6 +303,12 @@ function decodeHtmlEntities(text: string): string {
     .replace(/&#039;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
+}
+
+function extractFirstImageFromContent(html: string): string {
+  if (!html) return "";
+  const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  return match ? match[1] : "";
 }
 
 function cleanExcerpt(text: string): string {
@@ -391,7 +397,9 @@ export async function fetchLatestArticles(
           relativeTime,
           relativeTimeId,
           excerpt: cleanExcerpt(p.excerpt || ""),
-          imageUrl: p.featuredImage?.node?.sourceUrl || "",
+          imageUrl:
+            p.featuredImage?.node?.sourceUrl ||
+            extractFirstImageFromContent(p.content || ""),
         };
       });
 
@@ -424,7 +432,7 @@ export async function fetchLatestArticles(
             featuredMedia?.source_url ||
             featuredMedia?.media_details?.sizes?.large?.source_url ||
             featuredMedia?.media_details?.sizes?.medium_large?.source_url ||
-            "";
+            extractFirstImageFromContent(p.content?.rendered || "");
 
           const { formattedDate, formattedDateId, relativeTime, relativeTimeId } =
             formatArticleDate(p.date);

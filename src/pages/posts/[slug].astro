@@ -19,39 +19,32 @@ export async function getStaticPaths() {
   try {
     const data = await wpQuery<PostsResponse>(GET_ALL_POSTS);
     const nodes = data?.posts?.nodes ?? [];
-    if (nodes.length > 0) {
-      return nodes.map((p) => ({
-        params: { slug: p.slug },
-      }));
-    }
+    return nodes.map((p) => ({
+      params: { slug: p.slug },
+    }));
   } catch (err) {
     // Silent fallback
   }
 
-  // Fallback slug jika WordPress belum memiliki post aktif saat build
-  return [
-    { params: { slug: "pentingnya-sistem-pemantauan-kualitas-air-limbah" } },
-    { params: { slug: "dampak-air-limbah-industri-jika-tidak-dikelola-dengan-baik" } },
-    { params: { slug: "pengelolaan-air-limbah-untuk-kawasan-permukiman" } },
-  ];
+  return [];
 }
 
 const { slug } = Astro.params;
 
 interface SinglePostResponse {
-  post: WPPost;
+  post: WPPost | null;
 }
 
 let post: WPPost | null = null;
 
 try {
   const data = await wpQuery<SinglePostResponse>(GET_POST_BY_SLUG, { slug });
-  post = data.post;
+  post = data?.post ?? null;
 } catch (err) {
   // Silent fallback
 }
 
-// Ambil artikel terbaru untuk sidebar & bottom section
+// Ambil artikel terbaru untuk sidebar & bottom section langsung dari WordPress
 let allArticles: ExternalArticle[] = [];
 try {
   allArticles = await fetchLatestArticles(8);
@@ -59,74 +52,17 @@ try {
   // Silent fallback
 }
 
-// Fallback dummy realistis jika post belum ada di WP agar pratinjau tetap persis seperti foto
-const fallbackPost: WPPost = {
-  id: "dummy-1",
-  databaseId: 1,
-  title: "Pentingnya Sistem Pemantauan Kualitas Air Limbah",
-  slug: slug || "pentingnya-sistem-pemantauan-kualitas-air-limbah",
-  excerpt: "Sistem pemantauan kualitas air limbah adalah solusi yang mendukung dalam upaya menjaga kelestarian lingkungan...",
-  date: "2024-10-21T08:44:00",
-  author: {
-    node: {
-      name: "Admin Enviro Jaya Tech",
-    },
-  },
-  featuredImage: {
-    node: {
-      sourceUrl: "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/LEWS-8.png",
-      altText: "Pentingnya Sistem Pemantauan Kualitas Air Limbah",
-      caption: "Sumber: Pexels",
-    },
-  },
-  content: `
-    <p>Sistem pemantauan kualitas air limbah adalah solusi yang mendukung dalam upaya menjaga kelestarian lingkungan. Kualitas air yang baik dibutuhkan untuk berbagai aktivitas bahkan dibutuhkan pula bagi semua makhluk hidup. Pengelolaan air limbah industri yang belum optimal menjadi faktor risiko terhadap kualitas air yang terdegradasi dan berpotensi untuk tercemar oleh zat kimia yang dapat membahayakan kesehatan.</p>
-
-    <h2>Pengertian Air Limbah</h2>
-    <p>Air limbah secara sederhana dapat didefinisikan sebagai air yang telah mengalami degradasi akibat adanya pengaruh dan aktivitas maupun kegiatan manusia. Sedangkan kualitas air yang telah terdegradasi berpotensi untuk mengalami perubahan sifat fisik maupun kimia.</p>
-    <p>Menurut Peraturan Menteri Lingkungan Hidup dan Kehutanan Nomor P.80 tahun 2019 pengertian air limbah adalah sisa dari suatu usaha dan atau kegiatan yang berwujud cair. Kualitas air limbah akan turut dipengaruhi oleh bagaimana tingkat baku mutu air limbah.</p>
-
-    <div class="article-callout-box">
-      <span class="callout-label">Baca juga:</span>
-      <a href="/artikel">Pengaruh Air Limbah Pada Ekosistem Sungai Sungai</a>
-    </div>
-
-    <p>Baku mutu air limbah adalah ukuran batas atau kadar unsur pencemar dan atau jumlah unsur pencemar yang ditenggang keberadaannya dalam air limbah yang akan dibuang atau dilepas ke dalam media air dari suatu usaha dan atau kegiatan.</p>
-
-    <p>Jenis air limbah berdasarkan sumbernya dibedakan menjadi:</p>
-    <ul>
-      <li><strong>Limbah Domestik:</strong> Air limbah domestik dihasilkan dari adanya aktivitas rumah tangga baik dalam lingkungan perumahan, apartemen, pasar, hingga perkantoran.</li>
-      <li><strong>Limbah Pertanian:</strong> Jenis air limbah pertanian seringkali terlarut dan terbawa ke dalam saluran irigasi. Padatan limbah pertanian dapat mengandung sisa pestisida, herbisida, dan pupuk kimia.</li>
-      <li><strong>Limbah Industri:</strong> Air limbah industri dapat dihasilkan dari proses manufaktur dan operasional dengan karakteristik yang berbeda antar jenis industri.</li>
-    </ul>
-
-    <h2>Mengapa Sistem Pemantauan Kualitas Air Limbah Diperlukan?</h2>
-    <p>Pemantauan kualitas air limbah secara berkala diperlukan untuk mendukung pengelolaan lingkungan serta mitigasi risiko terhadap kualitas air yang terdegradasi. Air yang merupakan kebutuhan fundamental untuk banyak makhluk hidup turut membutuhkan upaya mitigasi risiko dari berbagai potensi pencemaran.</p>
-
-    <h2>Deteksi Dini dan Respon Cepat Perubahan Kualitas Air Limbah Industri Menggunakan SPARING</h2>
-    <p>Sistem Pemantauan Kualitas Air Limbah Secara Terus Menerus dan Dalam Jaringan (SPARING) meningkatkan efektivitas pengelolaan air limbah industri dengan akurat. Aplikasi sensor Internet of Things (IoT) melakukan pengukuran multiparameter yang ada dalam air limbah secara otomatis.</p>
-    <p>Aplikasi perangkat SPARING pada IPAL memegang peran penting dalam melakukan pemantauan berbagai parameter yang ada dalam air limbah. Melalui pemantauan kualitas air limbah adanya parameter seperti pH, TSS, COD, NH3-N yang terlarut dapat dideteksi lebih cepat melalui transmisi data secara real-time.</p>
-
-    <div class="article-callout-box">
-      <span class="callout-label">Baca juga:</span>
-      <a href="/artikel">Pengaruh Air Limbah Pada Ekosistem Sungai Sungai - Solusi Pengolahan Terintegrasi</a>
-    </div>
-
-    <p>Selain mendukung upaya perlindungan dan pengelolaan lingkungan melalui pemantauan kualitas air limbah, aplikasi perangkat SPARING dalam IPAL industri juga bermanfaat untuk menjaga akuntabilitas maupun citra perusahaan dalam mengelola air limbah sesuai dengan ketentuan yang diatur oleh Kementerian Lingkungan Hidup.</p>
-
-    <div class="article-sources">
-      <p><strong>Sumber:</strong></p>
-      <ul>
-        <li>Peraturan Menteri Lingkungan Hidup dan Kehutanan RI Nomor P.80/MENLHK/SETJEN/KUM.1/10/2019</li>
-        <li>Buku Panduan Teknis SPARING KLHK</li>
-      </ul>
-    </div>
-  `,
+const activePost: WPPost = post || {
+  id: "not-found",
+  databaseId: 0,
+  title: "Artikel Tidak Ditemukan",
+  slug: slug || "",
+  excerpt: "",
+  date: new Date().toISOString(),
+  content: "<p>Artikel yang Anda cari belum tersedia atau telah dihapus di WordPress.</p>",
 };
 
-const activePost = post || fallbackPost;
-
-// Format tanggal ala Indonesia (contoh: 21 Oktober 2024, 08:44 WIB)
+// Format tanggal ala Indonesia (contoh: 11 November 2026, 01:43 WIB)
 const postDate = activePost.date ? new Date(activePost.date) : new Date();
 const formattedDateStr = postDate.toLocaleDateString("id-ID", {
   day: "numeric",
@@ -134,7 +70,7 @@ const formattedDateStr = postDate.toLocaleDateString("id-ID", {
   year: "numeric",
 });
 const timeStr = `${String(postDate.getHours()).padStart(2, "0")}:${String(postDate.getMinutes()).padStart(2, "0")} WIB`;
-const authorName = activePost.author?.node?.name || "Admin Enviro Jaya Tech";
+const authorName = activePost.author?.node?.name || "Admin";
 
 // Pembersihan & Enhancer HTML Konten Artikel Otomatis
 let processedContent = activePost.content || "";
@@ -151,68 +87,21 @@ if (processedContent) {
   );
 }
 
-// 5 Artikel Terpopuler untuk Sidebar
-const fallbackPopularList = [
-  { id: 1, title: "Pentingnya Sistem Pemantauan Kualitas Air Limbah", slug: "pentingnya-sistem-pemantauan-kualitas-air-limbah" },
-  { id: 2, title: "Dampak Air Limbah Industri Jika Tidak Dikelola Dengan Baik", slug: "dampak-air-limbah-industri-jika-tidak-dikelola-dengan-baik" },
-  { id: 3, title: "Pengelolaan Air Limbah untuk Kawasan Permukiman", slug: "pengelolaan-air-limbah-untuk-kawasan-permukiman" },
-  { id: 4, title: "Inilah Seberapa Berbahaya Limbah yang Belum Dikelola", slug: "inilah-seberapa-berbahaya-limbah-yang-belum-dikelola" },
-  { id: 5, title: "Pengaruh Air Limbah Pada Ekosistem Sungai Sungai", slug: "pengaruh-air-limbah-pada-ekosistem-sungai-sungai" },
-];
+// Artikel Terpopuler untuk Sidebar (murni dari WordPress, maks 5)
+const popularArticles = allArticles.slice(0, 5);
 
-const popularArticles = (allArticles && allArticles.length >= 5)
-  ? allArticles.slice(0, 5)
-  : fallbackPopularList.map((f, i) => {
-      const live = allArticles[i];
-      return live || {
-        id: f.id,
-        title: f.title,
-        slug: f.slug,
-        link: `/posts/${f.slug}`,
-        date: "",
-        formattedDate: "",
-        excerpt: "",
-      };
-    });
-
-// 3 Artikel Rekomendasi di Bagian Bawah
-const fallbackBottomArticles = [
-  {
-    id: 101,
-    title: "Pengaruh Air Limbah Pada Ekosistem Sungai Sungai",
-    slug: "pengaruh-air-limbah-pada-ekosistem-sungai-sungai",
-    excerpt: "Pencemaran air adalah masuknya komponen lain ke dalam air yang menyebabkan kualitas air menurun...",
-    formattedDate: "29 Sep 2024",
-    image: "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/LEWS-8.png",
-  },
-  {
-    id: 102,
-    title: "Dampak Air Limbah Industri Jika Tidak Dikelola Dengan Baik",
-    slug: "dampak-air-limbah-industri-jika-tidak-dikelola-dengan-baik",
-    excerpt: "Limbah industri cair yang tidak memenuhi baku mutu dapat mematikan biota perairan dan mencemari sumur warga...",
-    formattedDate: "29 Sep 2024",
-    image: "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/LEWS-8.png",
-  },
-  {
-    id: 103,
-    title: "Pengelolaan Air Limbah untuk Kawasan Permukiman",
-    slug: "pengelolaan-air-limbah-untuk-kawasan-permukiman",
-    excerpt: "Pengolahan grey water dan black water pada kawasan terpadu memerlukan sistem sedimentasi serta filtrasi...",
-    formattedDate: "21 Sep 2024",
-    image: "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/LEWS-8.png",
-  },
-];
-
-const bottomArticles = (allArticles && allArticles.length >= 3)
-  ? allArticles.slice(0, 3).map((a) => ({
-      id: a.id,
-      title: a.title,
-      slug: a.slug,
-      excerpt: a.excerpt || "Simak ulasan mendalam mengenai standar pemantauan kualitas lingkungan industri...",
-      formattedDate: a.formattedDate || "Terbaru",
-      image: a.imageUrl || "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/LEWS-8.png",
-    }))
-  : fallbackBottomArticles;
+// Artikel Terbaru Lainnya di Bagian Bawah (murni dari WordPress, maks 3, selain artikel yang sedang dibuka)
+const bottomArticles = allArticles
+  .filter((a) => a.slug !== activePost.slug)
+  .slice(0, 3)
+  .map((a) => ({
+    id: a.id,
+    title: a.title,
+    slug: a.slug,
+    excerpt: a.excerpt || "",
+    formattedDate: a.formattedDateId || a.formattedDate || "",
+    image: a.imageUrl || "/logo.png",
+  }));
 
 const waContactUrl =
   "https://api.whatsapp.com/send/?phone=+6282133822476&text=Hai+Admin+Enviro+Jaya+Tech+Saya+Tertarik+dengan+SPARING&type=phone_number&app_absent=0";
@@ -347,19 +236,21 @@ const waContactUrl =
           <div class="sidebar-sticky-wrap">
             
             <!-- WIDGET 1: TERPOPULER -->
-            <div class="sidebar-widget widget-popular">
-              <h3 class="widget-title">TERPOPULER</h3>
-              <ol class="popular-list">
-                {popularArticles.map((item, idx) => (
-                  <li class="popular-item">
-                    <span class="popular-num">{idx + 1}</span>
-                    <a href={`/posts/${item.slug}`} class="popular-link">
-                      {item.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            {popularArticles.length > 0 && (
+              <div class="sidebar-widget widget-popular">
+                <h3 class="widget-title">TERPOPULER</h3>
+                <ol class="popular-list">
+                  {popularArticles.map((item, idx) => (
+                    <li class="popular-item">
+                      <span class="popular-num">{idx + 1}</span>
+                      <a href={`/posts/${item.slug}`} class="popular-link">
+                        {item.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
 
             <!-- WIDGET 2: BANTUAN KEPATUHAN CEPAT (KOTAK BIRU WHATSAPP) -->
             <div class="sidebar-widget widget-cta-card">
@@ -386,42 +277,42 @@ const waContactUrl =
       </div>
 
       <!-- ==========================================
-           BAGIAN BAWAH: BERITA DAN ARTIKEL TERBARU (3 KARTU)
+           BAGIAN BAWAH: BERITA DAN ARTIKEL TERBARU (MAKS 3 KARTU)
            ========================================== -->
-      <section class="bottom-related-section">
-        <div class="related-header-bar">
-          <h2 class="related-title">Berita dan Artikel Terbaru</h2>
-          <a href="/artikel" class="related-view-all">
-            Lihat Semua Artikel &rsaquo;
-          </a>
-        </div>
+      {bottomArticles.length > 0 && (
+        <section class="bottom-related-section">
+          <div class="related-header-bar">
+            <h2 class="related-title">Berita dan Artikel Terbaru</h2>
+            <a href="/artikel" class="related-view-all">
+              Lihat Semua Artikel &rsaquo;
+            </a>
+          </div>
 
-        <div class="related-grid-cards">
-          {bottomArticles.map((rel) => (
-            <article class="related-card">
-              <a href={`/posts/${rel.slug}`} class="related-img-wrap">
-                <img
-                  src={rel.image}
-                  alt={rel.title}
-                  class="related-thumb"
-                  loading="lazy"
-                />
-              </a>
-              <div class="related-card-content">
-                <h3 class="related-card-title">
-                  <a href={`/posts/${rel.slug}`}>{rel.title}</a>
-                </h3>
-                <p class="related-card-excerpt">{rel.excerpt}</p>
-                <div class="related-card-meta">
-                  <time>{rel.formattedDate}</time>
-                  <span class="meta-dot">&bull;</span>
-                  <span>5 menit baca</span>
+          <div class="related-grid-cards">
+            {bottomArticles.map((rel) => (
+              <article class="related-card">
+                <a href={`/posts/${rel.slug}`} class="related-img-wrap">
+                  <img
+                    src={rel.image}
+                    alt={rel.title}
+                    class="related-thumb"
+                    loading="lazy"
+                  />
+                </a>
+                <div class="related-card-content">
+                  <h3 class="related-card-title">
+                    <a href={`/posts/${rel.slug}`}>{rel.title}</a>
+                  </h3>
+                  <p class="related-card-excerpt">{rel.excerpt}</p>
+                  <div class="related-card-meta">
+                    <time>{rel.formattedDate}</time>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
     </div>
   </div>

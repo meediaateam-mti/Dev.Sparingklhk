@@ -49,6 +49,7 @@ const QUERIES = [
             title
             slug
             excerpt
+            content
             date
             author { node { name } }
             featuredImage { node { sourceUrl altText caption } }
@@ -87,6 +88,8 @@ export async function syncAll() {
     console.warn('⚠️ Gagal sync Favicon:', e.message);
   }
 
+  const postSlugs = [];
+
   for (const item of QUERIES) {
     try {
       const res = await fetch(WP_URL, {
@@ -103,9 +106,70 @@ export async function syncAll() {
         cache[normKey] = val;
         cache[rawKey] = val;
         console.log(`✅ Berhasil sync: ${item.name}`);
+
+        if (item.name === 'GetAllPosts' && Array.isArray(json.data.posts?.nodes)) {
+          for (const node of json.data.posts.nodes) {
+            if (node?.slug) postSlugs.push(node.slug);
+          }
+          // Hapus cache lama artikel & GetPostBySlug yang sudah tidak ada di WordPress
+          delete cache['articles:website_direct'];
+          for (const k of Object.keys(cache)) {
+            if (k.includes('GetPostBySlug')) {
+              delete cache[k];
+            }
+          }
+        }
       }
     } catch (e) {
       console.warn(`⚠️ Gagal sync ${item.name}:`, e.message);
+    }
+  }
+
+  // 2. Sinkronkan isi lengkap masing-masing artikel (GetPostBySlug)
+  const GET_POST_BY_SLUG_QUERY = `
+    query GetPostBySlug($slug: ID!) {
+      post(id: $slug, idType: SLUG) {
+        id
+        databaseId
+        title
+        slug
+        content
+        date
+        author {
+          node {
+            name
+          }
+        }
+        featuredImage {
+          node {
+            sourceUrl
+            altText
+            caption
+          }
+        }
+      }
+    }
+  `;
+
+  for (const slug of postSlugs) {
+    try {
+      const res = await fetch(WP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: GET_POST_BY_SLUG_QUERY,
+          variables: { slug }
+        })
+      });
+      const json = await res.json();
+      if (json.data?.post) {
+        const cleanQuery = GET_POST_BY_SLUG_QUERY.replace(/\s+/g, ' ').trim();
+        const normKey = JSON.stringify({ query: cleanQuery, variables: { slug } });
+        cache[normKey] = { timestamp: Date.now(), data: json.data };
+        console.log(`✅ Berhasil sync detail artikel: ${slug}`);
+      }
+    } catch (e) {
+      console.warn(`⚠️ Gagal sync detail artikel ${slug}:`, e.message);
     }
   }
 
