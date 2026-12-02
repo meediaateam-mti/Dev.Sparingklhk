@@ -1451,5 +1451,42 @@ if (contentHtml) {
       font-size: 1.55rem !important;
     }
   }
+
+  /* ========================================================
+     ADAPTIVE DESKTOP VIEWPORT FIT (1 LAYAR = 1 SECTION)
+     ======================================================== */
+  @media (min-width: 1025px) {
+    .wp-entry-content .hero-about-section,
+    .wp-entry-content .visi-misi-section,
+    .wp-entry-content .core-values-section,
+    .wp-entry-content .galeri-section {
+      min-height: calc(100vh - 72px) !important;
+      min-height: calc(100dvh - 72px) !important;
+      padding: clamp(1.75rem, 4vh, 3.5rem) 2rem !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+  }
+
+  @media (min-width: 1025px) and (max-height: 820px) {
+    .wp-entry-content .hero-about-section,
+    .wp-entry-content .visi-misi-section,
+    .wp-entry-content .core-values-section,
+    .wp-entry-content .galeri-section {
+      padding: 1.5rem 2rem !important;
+    }
+
+    .wp-entry-content .hero-about-container {
+      gap: 2.5rem !important;
+    }
+
+    .wp-entry-content .visi-misi-header,
+    .wp-entry-content .core-values-header,
+    .wp-entry-content .galeri-header {
+      margin-bottom: 1.35rem !important;
+    }
+  }
 </style>
 
