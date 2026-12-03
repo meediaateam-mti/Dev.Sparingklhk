@@ -441,23 +441,23 @@ if (contentHtml) {
   .keunggulan-header {
     margin-bottom: 3rem;
     text-align: left;
-    max-width: 720px;
+    max-width: 600px;
   }
 
   .keunggulan-title {
-    font-size: clamp(2rem, 3.2vw, 2.6rem);
+    font-size: clamp(2rem, 3vw, 2.5rem);
     font-weight: 800;
     color: #0f172a;
     margin: 0 0 0.85rem 0;
     letter-spacing: -0.025em;
-    line-height: 1.2;
+    line-height: 1.25;
     font-family: inherit;
   }
 
   .keunggulan-desc,
   .keunggulan-desc p {
     color: #64748b;
-    font-size: 1.025rem;
+    font-size: 1rem;
     line-height: 1.65;
     margin: 0;
     font-weight: 400;
@@ -681,11 +681,11 @@ if (contentHtml) {
   .manfaat-header {
     margin-bottom: 3rem;
     text-align: left;
-    max-width: 720px;
+    max-width: 600px;
   }
 
   .manfaat-title {
-    font-size: clamp(2rem, 3.2vw, 2.5rem);
+    font-size: clamp(2rem, 3vw, 2.5rem);
     font-weight: 800;
     color: #0f172a;
     margin: 0 0 0.85rem 0;
@@ -697,7 +697,7 @@ if (contentHtml) {
   .manfaat-desc,
   .manfaat-desc p {
     color: #64748b;
-    font-size: 1.025rem;
+    font-size: 1rem;
     line-height: 1.65;
     margin: 0;
     font-weight: 400;
@@ -970,21 +970,26 @@ if (contentHtml) {
   }
 
   .device-about-title {
-    font-size: clamp(1.85rem, 2.8vw, 2.35rem);
+    font-size: clamp(2rem, 3vw, 2.5rem);
     font-weight: 800;
     color: #0f172a;
-    margin: 0 0 0.75rem 0;
+    margin: 0 0 0.85rem 0;
     line-height: 1.25;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
+  .device-about-header p,
   .device-about-desc,
   .device-about-desc p {
-    font-size: 0.95rem;
-    color: #64748b;
-    line-height: 1.65;
-    margin: 0;
-    max-width: 720px;
+    font-size: 1rem !important;
+    color: #64748b !important;
+    line-height: 1.65 !important;
+    margin: 0 !important;
+    max-width: 600px !important;
+  }
+
+  .device-about-header p:empty {
+    display: none !important;
   }
 
   .device-about-grid {
@@ -1219,11 +1224,11 @@ if (contentHtml) {
   .komponen-header {
     margin-bottom: 3.5rem;
     text-align: left;
-    max-width: 720px;
+    max-width: 600px;
   }
 
   .komponen-title {
-    font-size: clamp(2rem, 3.2vw, 2.5rem);
+    font-size: clamp(2rem, 3vw, 2.5rem);
     font-weight: 800;
     color: #0f172a;
     margin: 0 0 0.85rem 0;
@@ -1235,7 +1240,7 @@ if (contentHtml) {
   .komponen-desc,
   .komponen-desc p {
     color: #64748b;
-    font-size: 1.025rem;
+    font-size: 1rem;
     line-height: 1.65;
     margin: 0;
     font-weight: 400;
@@ -1521,7 +1526,7 @@ if (contentHtml) {
   }
 
   .galeri-title {
-    font-size: clamp(2rem, 3.2vw, 2.5rem);
+    font-size: clamp(2rem, 3vw, 2.5rem);
     font-weight: 800;
     color: #0f172a;
     margin: 0 0 0.85rem 0;
@@ -1533,10 +1538,11 @@ if (contentHtml) {
   .galeri-desc,
   .galeri-desc p {
     color: #64748b;
-    font-size: 1.025rem;
+    font-size: 1rem;
     line-height: 1.65;
     margin: 0;
     font-weight: 400;
+    max-width: 600px;
   }
 
   /* Grid Galeri Asimetris Modern (Sesuai Layout WordPress) */
