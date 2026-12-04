@@ -5,8 +5,8 @@ on:
     branches:
       - main
   schedule:
-    # Rebuild otomatis setiap hari pukul 12:50 WIB (05:50 UTC) agar siap sebelum cPanel pull pukul 13:00 WIB
-    - cron: '50 5 * * *'
+    # Rebuild otomatis setiap hari pukul 11:50 WIB (04:50 UTC) agar siap sebelum cPanel pull pukul 12:00 WIB
+    - cron: '50 4 * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [wordpress_publish]
