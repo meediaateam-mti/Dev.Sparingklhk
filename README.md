@@ -10,10 +10,20 @@ Website modern dengan arsitektur headless dan auto-update system:
 
 ## 📚 Dokumentasi
 
-- **[🚀 Deploy ke Hosting](DEPLOY-CHECKLIST.md)** - Checklist step-by-step deployment
-- **[⚡ Quick Start](QUICK-START.md)** - Setup auto-update dalam 5 menit
-- **[📖 Panduan Lengkap](DEPLOYMENT-GUIDE.md)** - Dokumentasi lengkap dengan troubleshooting
-- **[🌐 Hosting Setup](HOSTING-DEPLOYMENT.md)** - Panduan detail setup cPanel
+### 🚀 Deployment ke Hosting (Pilih Salah Satu)
+- **[⚡ STEP-BY-STEP-CPANEL.md](STEP-BY-STEP-CPANEL.md)** - Deploy super cepat 10 menit (RECOMMENDED!)
+- **[📖 PANDUAN-CPANEL-DETAIL.md](PANDUAN-CPANEL-DETAIL.md)** - Panduan detail setiap langkah + troubleshooting
+- **[✅ DEPLOY-CHECKLIST.md](DEPLOY-CHECKLIST.md)** - Checklist lengkap untuk follow-along
+- **[📄 CHEATSHEET-CPANEL.md](CHEATSHEET-CPANEL.md)** - Print & simpan untuk referensi cepat
+
+### ⚡ Auto-Update WordPress
+- **[⚡ QUICK-START.md](QUICK-START.md)** - Setup auto-update dalam 5 menit
+- **[📚 DEPLOYMENT-GUIDE.md](DEPLOYMENT-GUIDE.md)** - Dokumentasi lengkap + troubleshooting
+
+### 📊 Overview & Status
+- **[🎯 MULAI-DARI-SINI.md](MULAI-DARI-SINI.md)** - Panduan singkat mulai dari mana
+- **[📋 RINGKASAN-LENGKAP.md](RINGKASAN-LENGKAP.md)** - Index semua dokumentasi
+- **[📊 STATUS-DEPLOYMENT.md](STATUS-DEPLOYMENT.md)** - Cek status & langkah selanjutnya
 
 ---
 
