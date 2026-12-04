@@ -5,10 +5,36 @@ interface Props {
   title: string;
   description?: string;
   siteTitle?: string;
+  image?: string;
+  type?: "website" | "article";
+  publishedTime?: string;
+  author?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const { title, description = "", siteTitle: _siteTitle = "" } = Astro.props;
+const {
+  title,
+  description = "",
+  siteTitle: _siteTitle = "",
+  image = "",
+  type = "website",
+  publishedTime = "",
+  author = "",
+  jsonLd,
+} = Astro.props;
 const currentPath = Astro.url.pathname;
+const siteOrigin = Astro.site?.toString().replace(/\/$/, "") || "https://sparingklhk.co.id";
+const canonicalUrl = new URL(currentPath, siteOrigin).href;
+const siteBrandName = _siteTitle || "Enviro Jaya Tech";
+const defaultOgImage = "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/LEWS-8.png";
+const resolvedOgImage = image
+  ? image.startsWith("http")
+    ? image
+    : new URL(image, siteOrigin).href
+  : defaultOgImage;
+const metaDescription =
+  description ||
+  "Solusi terintegrasi Sistem Pemantauan Kualitas Air Limbah Terus Menerus Dalam Jaringan (SPARING) resmi berstandar KLHK.";
 
 // Query halaman "header" dari WordPress
 const GET_HEADER_PAGE = `
@@ -111,7 +137,39 @@ if (processedHeaderHtml.includes("</header>")) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    {description && <meta name="description" content={description} />}
+    <meta name="robots" content="index, follow" />
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={siteBrandName} />
+    <meta property="og:image" content={resolvedOgImage} />
+    {type === "article" && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {type === "article" && author && (
+      <meta property="article:author" content={author} />
+    )}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+
+    {jsonLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(jsonLd)}
+      />
+    )}
+
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <title>{title}</title>

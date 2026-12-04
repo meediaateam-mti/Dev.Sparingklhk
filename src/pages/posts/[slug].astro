@@ -5,6 +5,8 @@ import {
   GET_ALL_POSTS,
   GET_POST_BY_SLUG,
   fetchLatestArticles,
+  extractMetaDescription,
+  extractFirstImageFromContent,
   type WPPost,
   type ExternalArticle,
 } from "../../lib/wp";
@@ -106,9 +108,75 @@ const bottomArticles = allArticles
 const waContactUrl =
   "https://api.whatsapp.com/send/?phone=+6282133822476&text=Hai+Admin+Enviro+Jaya+Tech+Saya+Tertarik+dengan+SPARING&type=phone_number&app_absent=0";
 const shareUrl = Astro.url.href;
+const articleDescription =
+  extractMetaDescription(activePost.excerpt || activePost.content || "") ||
+  `${activePost.title} - Enviro Jaya Tech`;
+const articleImage =
+  activePost.featuredImage?.node?.sourceUrl ||
+  extractFirstImageFromContent(activePost.content || "");
+const articleCanonical = `https://sparingklhk.co.id/posts/${activePost.slug}`;
+const articleJsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: activePost.title,
+    description: articleDescription,
+    image: articleImage || "https://dev.sparingklhk.co.id/wp-content/uploads/2026/11/LEWS-8.png",
+    datePublished: activePost.date,
+    author: {
+      "@type": "Person",
+      name: authorName,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "PT Enviro Jaya Tech",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://sparingklhk.co.id/favicon.png",
+      },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": articleCanonical,
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Beranda",
+        item: "https://sparingklhk.co.id/",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Artikel",
+        item: "https://sparingklhk.co.id/artikel",
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: activePost.title,
+        item: articleCanonical,
+      },
+    ],
+  },
+];
 ---
 
-<Layout title={`${activePost.title} - Enviro Jaya Tech`}>
+<Layout
+  title={`${activePost.title} - Enviro Jaya Tech`}
+  description={articleDescription}
+  siteTitle="Enviro Jaya Tech"
+  image={articleImage}
+  type="article"
+  publishedTime={activePost.date}
+  author={authorName}
+  jsonLd={articleJsonLd}
+>
   <div class="article-page-wrap">
     <div class="article-container">
       

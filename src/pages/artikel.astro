@@ -17,12 +17,22 @@ const trendingPosts = hasArticles ? articles.slice(0, 3) : [];
 const ITEMS_PER_PAGE = 6;
 const totalPages = Math.ceil(articles.length / ITEMS_PER_PAGE);
 const showPagination = articles.length > ITEMS_PER_PAGE;
+const artikelJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Artikel & Pembaruan | Enviro Jaya Tech",
+  description:
+    "Wawasan terbaru seputar kepatuhan lingkungan, regulasi KLHK, dan teknologi pemantauan air limbah SPARING.",
+  url: "https://sparingklhk.co.id/artikel",
+};
 ---
 
 <Layout
   title="Artikel & Pembaruan | Enviro Jaya Tech"
   description="Wawasan terbaru seputar kepatuhan lingkungan, regulasi KLHK, dan teknologi pemantauan air limbah SPARING."
   siteTitle="Enviro Jaya Tech"
+  image={featuredPost?.imageUrl || ""}
+  jsonLd={artikelJsonLd}
 >
   <div class="artikel-page-wrap">
     {hasArticles && featuredPost ? (
@@ -1525,7 +1535,7 @@ const showPagination = articles.length > ITEMS_PER_PAGE;
     .artikel-section-2 {
       min-height: calc(100vh - 72px);
       min-height: calc(100dvh - 72px);
-      padding: clamp(1.75rem, 3.5vh, 3.5rem) 2rem;
+      padding: clamp(1.25rem, 3vh, 3.25rem) 2rem;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1533,18 +1543,62 @@ const showPagination = articles.length > ITEMS_PER_PAGE;
     }
   }
 
-  @media (min-width: 1025px) and (max-height: 820px) {
+  @media (min-width: 1025px) and (max-height: 880px) {
     .artikel-section-1,
     .artikel-section-2 {
-      padding: 1.25rem 2rem;
+      padding: 1.15rem 2rem;
+    }
+
+    .featured-column {
+      gap: 1rem;
     }
 
     .main-featured-card {
-      height: 310px;
+      height: clamp(230px, 32vh, 310px);
+    }
+
+    .sub-featured-card {
+      height: clamp(150px, 21vh, 195px);
     }
 
     .section-2-header {
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .artikel-cards-grid {
+      gap: 1.15rem;
+    }
+
+    .card-thumb-wrap {
+      height: clamp(120px, 16vh, 165px);
+    }
+
+    .card-grid-body {
+      padding: 0.9rem 1.1rem;
+    }
+  }
+
+  @media (min-width: 1025px) and (max-height: 740px) {
+    .artikel-section-1,
+    .artikel-section-2 {
+      padding: 0.85rem 2rem;
+    }
+
+    .main-featured-card {
+      height: 220px;
+    }
+
+    .sub-featured-card {
+      height: 150px;
+    }
+
+    .card-thumb-wrap {
+      height: 115px;
+    }
+
+    .card-grid-excerpt {
+      -webkit-line-clamp: 2;
+      min-height: 2.6em;
     }
   }
 </style>

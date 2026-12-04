@@ -1,6 +1,12 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { wpQuery, type GeneralSettings, type WPPage } from "../lib/wp";
+import {
+  wpQuery,
+  extractMetaDescription,
+  extractFirstImageFromContent,
+  type GeneralSettings,
+  type WPPage,
+} from "../lib/wp";
 
 interface PageResponse {
   generalSettings?: GeneralSettings;
@@ -179,12 +185,29 @@ if (contentHtml) {
     ""
   );
 }
+const pageDescription =
+  extractMetaDescription(contentHtml) ||
+  siteDescription ||
+  "Perangkat SPARING KLHK terintegrasi untuk pemantauan kualitas air limbah industri secara real-time (pH, TSS, COD, NH3-N, Debit).";
+const pageImage = extractFirstImageFromContent(contentHtml);
+const produkJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: "Perangkat SPARING KLHK Enviro Jaya Tech",
+  description: pageDescription,
+  brand: {
+    "@type": "Organization",
+    name: siteTitle || "PT Enviro Jaya Tech",
+  },
+};
 ---
 
 <Layout
   title={pageData?.title ? `${pageData.title} | ${siteTitle}` : `Produk | ${siteTitle || "Enviro Jaya Tech"}`}
-  description={siteDescription}
+  description={pageDescription}
   siteTitle={siteTitle}
+  image={pageImage}
+  jsonLd={produkJsonLd}
 >
   {fetchError && !contentHtml && (
     <div style="padding: 1.25rem; background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; border-radius: 8px; margin: 2rem auto; max-width: 800px;">
@@ -2078,39 +2101,144 @@ if (contentHtml) {
     .keunggulan-section,
     .manfaat-section,
     .monitoring-detail-section,
+    .wp-entry-content .device-about-section,
+    .device-about-section,
     .komponen-section,
     .metode-section,
     .galeri-section {
-      min-height: calc(100vh - 72px);
-      min-height: calc(100dvh - 72px);
-      padding: clamp(1.75rem, 4vh, 3.5rem) 2rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      min-height: calc(100vh - 72px) !important;
+      min-height: calc(100dvh - 72px) !important;
+      padding: clamp(1.25rem, 3.2vh, 3.25rem) 2rem !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+    }
+
+    .device-about-header,
+    .device-about-grid {
+      width: 100%;
     }
   }
 
-  @media (min-width: 1025px) and (max-height: 820px) {
+  @media (min-width: 1025px) and (max-height: 880px) {
     .keunggulan-section,
     .manfaat-section,
     .monitoring-detail-section,
+    .wp-entry-content .device-about-section,
+    .device-about-section,
     .komponen-section,
     .metode-section,
     .galeri-section {
-      padding: 1.5rem 2rem;
+      padding: 1.35rem 2rem !important;
     }
 
     .keunggulan-header,
     .manfaat-header,
     .monitoring-detail-header,
+    .device-about-header,
     .komponen-header,
     .metode-header,
     .galeri-header {
-      margin-bottom: 1.35rem;
+      margin-bottom: 1.15rem !important;
+    }
+
+    .keunggulan-title,
+    .manfaat-title,
+    .monitoring-detail-title,
+    .device-about-title,
+    .komponen-title,
+    .metode-title,
+    .galeri-title {
+      font-size: clamp(1.55rem, 2.4vw, 2.1rem) !important;
+      margin-bottom: 0.45rem !important;
+    }
+
+    .keunggulan-bento,
+    .manfaat-grid,
+    .monitoring-detail-grid,
+    .device-about-grid,
+    .komponen-grid,
+    .metode-grid,
+    .galeri-grid {
+      gap: 1rem !important;
+    }
+
+    .bento-card,
+    .manfaat-card,
+    .monitoring-detail-card,
+    .metode-card {
+      padding: 1.15rem !important;
+    }
+
+    .device-main-image-wrap {
+      min-height: 260px !important;
+      max-height: calc(100dvh - 220px) !important;
+    }
+
+    .device-details-wrap {
+      gap: 1rem !important;
+    }
+
+    .component-card {
+      padding: 0.65rem !important;
+    }
+
+    .wp-entry-content .component-card-img,
+    .component-card-img {
+      height: 74px !important;
+    }
+
+    .parameter-card {
+      padding: 0.65rem 0.75rem !important;
     }
 
     .galeri-item {
-      height: 210px;
+      height: clamp(180px, 26vh, 240px) !important;
+    }
+  }
+
+  @media (min-width: 1025px) and (max-height: 740px) {
+    .keunggulan-section,
+    .manfaat-section,
+    .monitoring-detail-section,
+    .wp-entry-content .device-about-section,
+    .device-about-section,
+    .komponen-section,
+    .metode-section,
+    .galeri-section {
+      padding: 1rem 2rem !important;
+    }
+
+    .keunggulan-header,
+    .manfaat-header,
+    .monitoring-detail-header,
+    .device-about-header,
+    .komponen-header,
+    .metode-header,
+    .galeri-header {
+      margin-bottom: 0.85rem !important;
+    }
+
+    .bento-card,
+    .manfaat-card,
+    .monitoring-detail-card,
+    .metode-card {
+      padding: 0.9rem 1rem !important;
+    }
+
+    .device-main-image-wrap {
+      min-height: 220px !important;
+      max-height: calc(100dvh - 190px) !important;
+    }
+
+    .wp-entry-content .component-card-img,
+    .component-card-img {
+      height: 60px !important;
+    }
+
+    .galeri-item {
+      height: 170px !important;
     }
   }
 </style>

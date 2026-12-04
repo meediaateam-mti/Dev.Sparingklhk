@@ -42,7 +42,7 @@ const QUERIES = [
     name: 'GetAllPosts',
     query: `
       query GetAllPosts {
-        posts(first: 20, where: { status: PUBLISH }) {
+        posts(first: 100, where: { status: PUBLISH }) {
           nodes {
             id
             databaseId
@@ -133,6 +133,7 @@ export async function syncAll() {
         databaseId
         title
         slug
+        excerpt
         content
         date
         author {

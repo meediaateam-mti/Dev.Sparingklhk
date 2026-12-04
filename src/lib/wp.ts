@@ -227,7 +227,7 @@ export const GET_HOME_PAGE = `
 
 export const GET_ALL_POSTS = `
   query GetAllPosts {
-    posts(first: 20, where: { status: PUBLISH }) {
+    posts(first: 100, where: { status: PUBLISH }) {
       nodes {
         id
         databaseId
@@ -260,6 +260,7 @@ export const GET_POST_BY_SLUG = `
       databaseId
       title
       slug
+      excerpt
       content
       date
       author {
@@ -305,7 +306,7 @@ function decodeHtmlEntities(text: string): string {
     .replace(/&gt;/g, ">");
 }
 
-function extractFirstImageFromContent(html: string): string {
+export function extractFirstImageFromContent(html: string): string {
   if (!html) return "";
   const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
   return match ? match[1] : "";
@@ -315,6 +316,27 @@ function cleanExcerpt(text: string): string {
   if (!text) return "";
   const stripped = text.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   return decodeHtmlEntities(stripped);
+}
+
+/**
+ * Ekstrak meta description bersih dari HTML/teks WordPress dengan batas panjang optimal SEO.
+ */
+export function extractMetaDescription(
+  htmlOrText: string,
+  maxLength = 158
+): string {
+  if (!htmlOrText) return "";
+  // Prioritaskan paragraf non-kosong jika input berupa HTML halaman penuh
+  const pMatches = [...htmlOrText.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)];
+  const candidate =
+    pMatches
+      .map((m) => cleanExcerpt(m[1]))
+      .find((t) => t.length >= 40) || cleanExcerpt(htmlOrText);
+
+  if (!candidate) return "";
+  if (candidate.length <= maxLength) return candidate;
+  const sliced = candidate.slice(0, maxLength - 3).replace(/\s+\S*$/, "");
+  return `${sliced}...`;
 }
 
 function formatArticleDate(dateStr: string) {

@@ -12,6 +12,7 @@
     "tunnel": "npx localtunnel --port 4321 --subdomain sparingklhk-enviro"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
     "astro": "^5.0.0",
     "undici": "^8.12.3"
   },
