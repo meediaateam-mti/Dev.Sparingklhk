@@ -1,4 +1,4 @@
-name: Build & Deploy to Rumahweb
+name: Build & Publish to Production Branch
 
 on:
   push:
@@ -11,8 +11,11 @@ on:
   repository_dispatch:
     types: [wordpress_publish]
 
+permissions:
+  contents: write
+
 jobs:
-  deploy:
+  build-and-publish:
     runs-on: ubuntu-latest
 
     steps:
@@ -33,12 +36,10 @@ jobs:
           WORDPRESS_API_URL: ${{ secrets.WORDPRESS_API_URL || 'https://dev.sparingklhk.co.id/graphql' }}
         run: npm run build
 
-      - name: Upload dist/ to Rumahweb via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Push dist/ to production branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./dist/
-          server-dir: ./
-          dangerous-clean-slate: false
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: production
+          publish_dir: ./dist
+          force_orphan: true
