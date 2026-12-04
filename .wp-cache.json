@@ -1,6 +1,6 @@
 {
   "{\"query\":\"\\n  query GetHomePage {\\n    generalSettings {\\n      title\\n      description\\n    }\\n    page(id: \\\"/\\\", idType: URI) {\\n      id\\n      title\\n      slug\\n      content(format: RENDERED)\\n    }\\n  }\\n\",\"variables\":{}}": {
-    "timestamp": 1796349826862,
+    "timestamp": 1796376480592,
     "data": {
       "generalSettings": {
         "title": "Dev.Sparingklhk",
@@ -56,7 +56,7 @@
     }
   },
   "{\"query\":\"query GetHomePage { generalSettings { title description } page(id: \\\"/\\\", idType: URI) { id title slug content(format: RENDERED) } }\",\"variables\":{}}": {
-    "timestamp": 1796349826862,
+    "timestamp": 1796376480592,
     "data": {
       "generalSettings": {
         "title": "Dev.Sparingklhk",
@@ -71,7 +71,7 @@
     }
   },
   "{\"query\":\"query GetProdukPage { generalSettings { title description } page(id: \\\"/produk/\\\", idType: URI) { id title slug content(format: RENDERED) } }\",\"variables\":{}}": {
-    "timestamp": 1796349832548,
+    "timestamp": 1796376471718,
     "data": {
       "generalSettings": {
         "title": "Dev.Sparingklhk",
@@ -86,7 +86,7 @@
     }
   },
   "{\"query\":\"query GetTentangPage { generalSettings { title description } page(id: \\\"/tentang-kami/\\\", idType: URI) { id title slug content(format: RENDERED) } }\",\"variables\":{}}": {
-    "timestamp": 1796349837860,
+    "timestamp": 1796376472199,
     "data": {
       "generalSettings": {
         "title": "Dev.Sparingklhk",
@@ -198,7 +198,7 @@
     }
   },
   "{\"query\":\"\\n  query GetHeaderPage {\\n    page(id: \\\"/header/\\\", idType: URI) {\\n      id\\n      title\\n      slug\\n      content(format: RENDERED)\\n    }\\n  }\\n\",\"variables\":{}}": {
-    "timestamp": 1796349856691,
+    "timestamp": 1796376484942,
     "data": {
       "page": {
         "id": "cG9zdDoxNTQ=",
@@ -209,7 +209,7 @@
     }
   },
   "{\"query\":\"query GetHeaderPage { page(id: \\\"/header/\\\", idType: URI) { id title slug content(format: RENDERED) } }\",\"variables\":{}}": {
-    "timestamp": 1796349856691,
+    "timestamp": 1796376484942,
     "data": {
       "page": {
         "id": "cG9zdDoxNTQ=",
@@ -220,7 +220,7 @@
     }
   },
   "{\"query\":\"\\n      query GetHomePage {\\n        generalSettings { title description }\\n        page(id: \\\"/\\\", idType: URI) { id title slug content(format: RENDERED) }\\n      }\\n    \",\"variables\":{}}": {
-    "timestamp": 1796349750716,
+    "timestamp": 1796376471433,
     "data": {
       "generalSettings": {
         "title": "Dev.Sparingklhk",
@@ -235,7 +235,7 @@
     }
   },
   "{\"query\":\"\\n      query GetProdukPage {\\n        generalSettings { title description }\\n        page(id: \\\"/produk/\\\", idType: URI) { id title slug content(format: RENDERED) }\\n      }\\n    \",\"variables\":{}}": {
-    "timestamp": 1796349750979,
+    "timestamp": 1796376471718,
     "data": {
       "generalSettings": {
         "title": "Dev.Sparingklhk",
@@ -250,7 +250,7 @@
     }
   },
   "{\"query\":\"\\n      query GetTentangPage {\\n        generalSettings { title description }\\n        page(id: \\\"/tentang-kami/\\\", idType: URI) { id title slug content(format: RENDERED) }\\n      }\\n    \",\"variables\":{}}": {
-    "timestamp": 1796349751224,
+    "timestamp": 1796376472199,
     "data": {
       "generalSettings": {
         "title": "Dev.Sparingklhk",
@@ -265,7 +265,7 @@
     }
   },
   "{\"query\":\"\\n      query GetHeaderPage {\\n        page(id: \\\"/header/\\\", idType: URI) { id title slug content(format: RENDERED) }\\n      }\\n    \",\"variables\":{}}": {
-    "timestamp": 1796349751480,
+    "timestamp": 1796376472433,
     "data": {
       "page": {
         "id": "cG9zdDoxNTQ=",
@@ -620,7 +620,7 @@
     }
   },
   "{\"query\":\"query GetAllPosts { posts(first: 100, where: { status: PUBLISH }) { nodes { id databaseId title slug excerpt content date author { node { name } } featuredImage { node { sourceUrl altText caption } } } } }\",\"variables\":{}}": {
-    "timestamp": 1796349855800,
+    "timestamp": 1796376484693,
     "data": {
       "posts": {
         "nodes": [
@@ -725,7 +725,7 @@
     }
   },
   "{\"query\":\"\\n      query GetAllPosts {\\n        posts(first: 100, where: { status: PUBLISH }) {\\n          nodes {\\n            id\\n            databaseId\\n            title\\n            slug\\n            excerpt\\n            content\\n            date\\n            author { node { name } }\\n            featuredImage { node { sourceUrl altText caption } }\\n          }\\n        }\\n      }\\n    \",\"variables\":{}}": {
-    "timestamp": 1796349751781,
+    "timestamp": 1796376472738,
     "data": {
       "posts": {
         "nodes": [
@@ -830,7 +830,7 @@
     }
   },
   "{\"query\":\"\\n  query GetAllPosts {\\n    posts(first: 100, where: { status: PUBLISH }) {\\n      nodes {\\n        id\\n        databaseId\\n        title\\n        slug\\n        excerpt\\n        content\\n        date\\n        author {\\n          node {\\n            name\\n          }\\n        }\\n        featuredImage {\\n          node {\\n            sourceUrl\\n            altText\\n            caption\\n          }\\n        }\\n      }\\n    }\\n  }\\n\",\"variables\":{}}": {
-    "timestamp": 1796349855800,
+    "timestamp": 1796376484693,
     "data": {
       "posts": {
         "nodes": [
@@ -935,7 +935,7 @@
     }
   },
   "{\"query\":\"query GetPostBySlug($slug: ID!) { post(id: $slug, idType: SLUG) { id databaseId title slug excerpt content date author { node { name } } featuredImage { node { sourceUrl altText caption } } } }\",\"variables\":{\"slug\":\"mengapa-pemantauan-air-limbah-real-time-menjadi-kebutuhan-industri-modern\"}}": {
-    "timestamp": 1796349752039,
+    "timestamp": 1796376472993,
     "data": {
       "post": {
         "id": "cG9zdDoyMzY=",
@@ -955,7 +955,7 @@
     }
   },
   "{\"query\":\"query GetPostBySlug($slug: ID!) { post(id: $slug, idType: SLUG) { id databaseId title slug excerpt content date author { node { name } } featuredImage { node { sourceUrl altText caption } } } }\",\"variables\":{\"slug\":\"air-tercemar-di-sekitar-kawasan-industri-ancaman-nyata-bagi-kesehatan-masyarakat\"}}": {
-    "timestamp": 1796349752297,
+    "timestamp": 1796376473261,
     "data": {
       "post": {
         "id": "cG9zdDoyMzM=",
@@ -975,7 +975,7 @@
     }
   },
   "{\"query\":\"query GetPostBySlug($slug: ID!) { post(id: $slug, idType: SLUG) { id databaseId title slug excerpt content date author { node { name } } featuredImage { node { sourceUrl altText caption } } } }\",\"variables\":{\"slug\":\"air-tercemar-masyarakat-terancam-dampak-pencemaran-air-limbah-yang-perlu-diwaspadai\"}}": {
-    "timestamp": 1796349752549,
+    "timestamp": 1796376473522,
     "data": {
       "post": {
         "id": "cG9zdDoyMjk=",
@@ -995,7 +995,7 @@
     }
   },
   "{\"query\":\"query GetPostBySlug($slug: ID!) { post(id: $slug, idType: SLUG) { id databaseId title slug excerpt content date author { node { name } } featuredImage { node { sourceUrl altText caption } } } }\",\"variables\":{\"slug\":\"dampak-pencemaran-air-terhadap-lingkungan-dan-ekonomi-lokal\"}}": {
-    "timestamp": 1796349752803,
+    "timestamp": 1796376473774,
     "data": {
       "post": {
         "id": "cG9zdDoyMjU=",
@@ -1015,7 +1015,7 @@
     }
   },
   "{\"query\":\"query GetPostBySlug($slug: ID!) { post(id: $slug, idType: SLUG) { id databaseId title slug excerpt content date author { node { name } } featuredImage { node { sourceUrl altText caption } } } }\",\"variables\":{\"slug\":\"perbedaan-air-bersih-dan-air-layak-minum\"}}": {
-    "timestamp": 1796349753056,
+    "timestamp": 1796376474036,
     "data": {
       "post": {
         "id": "cG9zdDoyMjI=",
@@ -1035,7 +1035,7 @@
     }
   },
   "{\"query\":\"query GetPostBySlug($slug: ID!) { post(id: $slug, idType: SLUG) { id databaseId title slug excerpt content date author { node { name } } featuredImage { node { sourceUrl altText caption } } } }\",\"variables\":{\"slug\":\"mengenal-sparing-klhk-masa-depan-pemantauan-air-limbah-industri-secara-real-time-dan-terintegrasi\"}}": {
-    "timestamp": 1796349753304,
+    "timestamp": 1796376474281,
     "data": {
       "post": {
         "id": "cG9zdDoxMjU=",
@@ -1061,7 +1061,7 @@
     }
   },
   "articles:website_direct": {
-    "timestamp": 1796349855806,
+    "timestamp": 1796376484701,
     "data": [
       {
         "id": 236,

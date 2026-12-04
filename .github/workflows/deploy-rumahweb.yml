@@ -8,6 +8,7 @@ on:
     # Rebuild otomatis setiap hari pukul 11:50 WIB (04:50 UTC) agar siap sebelum cPanel pull pukul 12:00 WIB
     - cron: '50 4 * * *'
   workflow_dispatch:
+  # Trigger dari WordPress saat artikel dipublish
   repository_dispatch:
     types: [wordpress_publish]
 
